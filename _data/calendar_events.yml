@@ -7,3 +7,8 @@ events:
   venue: Minisymposium Model-Based Geometry-Aware Preconditioning for Scientific Machine Learning, SIAM Conference on Mathematics of Data Science
   location: Salt Lake City, UT, Vereinigte Staaten
   url: https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=89619
+- kind: talk
+  title: 23rd Annual Berlin-Oxford Young Researchers Meeting on Applied Stochastic Analysis
+  date: '2026-12-10'
+  end_date: '2026-12-12'
+  url: https://wias-berlin.de/workshops/YRM2026/
