@@ -1,0 +1,52 @@
+name: Build CV PDF
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "cv.typ"
+      - "_publications/**"
+      - "_data/talks.yml"
+      - "markdown_generator/export_cv_data.py"
+      - ".github/workflows/cv-pdf.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cv-pdf
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python deps
+        run: pip install pyyaml
+
+      - name: Export CV data (_data/cv.yml)
+        run: python3 markdown_generator/export_cv_data.py
+
+      - uses: typst-community/setup-typst@v4
+
+      - name: Compile CV
+        run: typst compile --root . cv.typ files/CV.pdf
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _data/cv.yml files/CV.pdf
+          if git diff --cached --quiet; then
+            echo "CV unchanged"
+          else
+            git commit -m "Rebuild CV PDF [skip ci]"
+            git push
+          fi
