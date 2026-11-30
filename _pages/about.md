@@ -15,7 +15,6 @@ Prior, I was a PostDoc at the Junior Professorship for Mathematics of Machine Le
 
 ## News 
 
-* On December 10th, I will give the talk [*23rd Annual Berlin-Oxford Young Researchers Meeting on Applied Stochastic Analysis*](https://wias-berlin.de/workshops/YRM2026/). <!-- news:talk:2026-12-10:b8e5cd22:2026-12-12 -->
 * On November 18th, I gave the talk [*Geometry-Aware Preconditioning in Scientific Machine Learning*](https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=89619) at Minisymposium Model-Based Geometry-Aware Preconditioning for Scientific Machine Learning, SIAM Conference on Mathematics of Data Science. <!-- news:talk:2026-11-18:b3e26485 -->
 * On September 9, a new publication [*Curvature-Aware Optimization for High-Accuracy Physics-Informed Neural Networks*](https://doi.org/10.1016/j.cma.2026.119289) appeared in Computer Methods in Applied Mechanics and Engineering (2026).
 * On October 2nd, I will give the talk [*The Advective Fisher-Rao Geometry of Deterministic Measure Transport*](https://www.mis.mpg.de/events/event/the-advective-fisher-rao-geometry-of-deterministic-measure-transport) at AG Analysis-Probability, MPI MiS.
