@@ -10,6 +10,6 @@ events:
 - kind: talk
   title: The Advective Fisher-Rao Geometry of Deterministic Measure Transport
   date: '2026-12-10'
-  end_date: '2026-12-12'
+  time: '16:00'
   venue: 23rd Annual Berlin-Oxford Young Researchers Meeting on Applied Stochastic Analysis
   url: https://wias-berlin.de/workshops/YRM2026/
