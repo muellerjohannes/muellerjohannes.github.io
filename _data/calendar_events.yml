@@ -14,9 +14,10 @@ events:
   venue: 23rd Annual Berlin-Oxford Young Researchers Meeting on Applied Stochastic Analysis
   url: https://wias-berlin.de/workshops/YRM2026/
 - kind: talk
-  title: 'In which geometry should I train my flow-based generative model? @Workshop on Structured Learning: Geometry in Optimization, University of Freiburg'
+  title: In which geometry should I train my flow-based generative model?
   date: '2026-12-21'
   time: '11:30'
+  venue: 'Workshop on Structured Learning: Geometry in Optimization, University of Freiburg'
 - kind: talk
   title: The Advective Fisher-Rao Geometry of Deterministic Measure Transport
   date: '2027-01-12'

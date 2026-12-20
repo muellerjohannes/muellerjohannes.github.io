@@ -9,7 +9,7 @@ author_profile: true
 <!-- talks:begin -->
 <!-- generated from _data/talks.yml by markdown_generator/render_talks.py -- do not edit by hand -->
 * January 2027: *The Advective Fisher-Rao Geometry of Deterministic Measure Transport*, [Finance and Stochastics seminars, Imperial College](https://wias-berlin.de/workshops/YRM2026/)
-* December 2026: *In which geometry should I train my flow-based generative model? @Workshop on Structured Learning: Geometry in Optimization, University of Freiburg*
+* December 2026: *In which geometry should I train my flow-based generative model?*, Workshop on Structured Learning: Geometry in Optimization, University of Freiburg
 * December 2026: *The Advective Fisher-Rao Geometry of Deterministic Measure Transport*, [23rd Annual Berlin-Oxford Young Researchers Meeting on Applied Stochastic Analysis](https://wias-berlin.de/workshops/YRM2026/)
 * November 2026: *Geometry-Aware Preconditioning in Scientific Machine Learning*, [Minisymposium Model-Based Geometry-Aware Preconditioning for Scientific Machine Learning, SIAM Conference on Mathematics of Data Science](https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=89619), Salt Lake City, UT, Vereinigte Staaten
 * October 2026: *The Advective Fisher-Rao Geometry of Deterministic Measure Transport*, [AG Analysis-Probability, MPI MiS](https://www.mis.mpg.de/events/event/the-advective-fisher-rao-geometry-of-deterministic-measure-transport), Leipzig, Germany
