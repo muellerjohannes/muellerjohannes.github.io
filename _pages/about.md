@@ -15,7 +15,7 @@ Prior, I was a PostDoc at the Junior Professorship for Mathematics of Machine Le
 
 ## News 
 
-* On December 21st, I will give the talk *In which geometry should I train my flow-based generative model?* at Workshop on Structured Learning: Geometry in Optimization, University of Freiburg. <!-- news:talk:2026-12-21:f4586c0f -->
+* On December 21st, I will give the talk [*In which geometry should I train my flow-based generative model?*](https://www.syscop.de/event/workshop-structured-learning-geometry-optimization) at Workshop on Structured Learning: Geometry in Optimization, University of Freiburg. <!-- news:talk:2026-12-21:f4586c0f -->
 * On November 18th, I gave the talk [*Geometry-Aware Preconditioning in Scientific Machine Learning*](https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=89619) at Minisymposium Model-Based Geometry-Aware Preconditioning for Scientific Machine Learning, SIAM Conference on Mathematics of Data Science. <!-- news:talk:2026-11-18:b3e26485 -->
 * On September 9, a new publication [*Curvature-Aware Optimization for High-Accuracy Physics-Informed Neural Networks*](https://doi.org/10.1016/j.cma.2026.119289) appeared in Computer Methods in Applied Mechanics and Engineering (2026).
 * On October 2nd, I will give the talk [*The Advective Fisher-Rao Geometry of Deterministic Measure Transport*](https://www.mis.mpg.de/events/event/the-advective-fisher-rao-geometry-of-deterministic-measure-transport) at AG Analysis-Probability, MPI MiS.
