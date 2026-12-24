@@ -18,6 +18,7 @@ events:
   date: '2026-12-21'
   time: '11:30'
   venue: 'Workshop on Structured Learning: Geometry in Optimization, University of Freiburg'
+  url: https://www.syscop.de/event/workshop-structured-learning-geometry-optimization
 - kind: talk
   title: The Advective Fisher-Rao Geometry of Deterministic Measure Transport
   date: '2027-01-12'
