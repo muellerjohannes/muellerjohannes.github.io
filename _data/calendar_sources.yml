@@ -19,3 +19,10 @@ news:
   max_age_days: 183   # past items older than this are dropped (about 6 months)
   max_items: 12       # source limit for generated items; the homepage shows five
   min_items: 5        # the list is never pruned below this many items
+  # Short descriptions following "I will speak at" / "I spoke at" on Home.
+  # Square brackets mark the words that link to the calendar event URL.
+  talk_venues:
+    "Finance and Stochastics seminars, Imperial College": "Imperial College London’s [Finance and Stochastics Seminar]"
+    "Workshop on Structured Learning: Geometry in Optimization, University of Freiburg": "the [Structured Learning workshop] at the University of Freiburg"
+    "23rd Annual Berlin-Oxford Young Researchers Meeting on Applied Stochastic Analysis": "the [Berlin–Oxford Young Researchers Meeting on Applied Stochastic Analysis]"
+    "Minisymposium Model-Based Geometry-Aware Preconditioning for Scientific Machine Learning, SIAM Conference on Mathematics of Data Science": "the [SIAM Conference on Mathematics of Data Science] in Salt Lake City"

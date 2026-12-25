@@ -23,10 +23,21 @@ def talk(date, title="A Talk", **kw):
 
 
 class FormattingTests(unittest.TestCase):
-    def test_upcoming_talk_is_future_tense_with_linked_title(self):
-        line = un.event_bullet(talk("2026-11-05", venue="Seminar", url="https://u"), TODAY)
-        self.assertTrue(line.startswith("* On November 5th, I will give the talk [*A Talk*](https://u) at Seminar."))
+    def test_upcoming_talk_links_the_venue(self):
+        line = un.event_bullet(talk("2026-11-05", venue="Imperial College London", url="https://u"), TODAY)
+        self.assertTrue(line.startswith("* 5 Nov 2026: I will speak at [Imperial College London](https://u)."))
         self.assertIn("<!-- news:talk:2026-11-05:", line)
+
+    def test_short_venue_keeps_event_link_when_tense_changes(self):
+        event = talk("2027-01-12", venue="Seminar", url="https://u",
+                     news_venue="Imperial College London’s [Finance and Stochastics Seminar]")
+        before = un.event_bullet(event, dt.date(2027, 1, 12))
+        after = un.event_bullet(event, dt.date(2027, 1, 13))
+        self.assertIn("I will speak at Imperial College London’s [Finance and Stochastics Seminar](https://u).", before)
+        self.assertEqual(after, before.replace("will speak", "spoke"))
+        del event["url"]
+        self.assertIn("I spoke at Imperial College London’s Finance and Stochastics Seminar.",
+                      un.event_bullet(event, dt.date(2027, 1, 13)))
 
     def test_past_talk_is_past_tense(self):
         line = un.event_bullet(talk("2026-08-13", location="Hamburg"), TODAY)
