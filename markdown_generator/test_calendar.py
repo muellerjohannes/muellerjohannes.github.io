@@ -38,7 +38,7 @@ ICS = "\r\n".join([
     "DTSTART:20270110T080000Z",
     "END:VEVENT",
     "BEGIN:VEVENT",
-    "SUMMARY:[attend] Some Conference",
+    "SUMMARY:[talk] Some Conference",
     "DTSTART;VALUE=DATE:20270201",
     "STATUS:CANCELLED",
     "END:VEVENT",
@@ -71,6 +71,12 @@ class ImportTests(unittest.TestCase):
         dump = repr(self.events)
         for secret in ("Doctor", "private", "dinner", "zoom", "Some Conference"):
             self.assertNotIn(secret, dump)
+
+    def test_attendance_is_ignored_even_for_confirmed_events(self):
+        calendar = ICS.replace("STATUS:CANCELLED", "STATUS:CONFIRMED").replace(
+            "[talk] Some Conference", "[attend] Some Conference"
+        )
+        self.assertEqual(fce.select_events(calendar, "2026-09-01"), self.events)
 
     def test_talk_fields(self):
         talk = self.by_kind["talk"]
@@ -123,7 +129,7 @@ class RenderingTests(unittest.TestCase):
         merged = rt.merge_calendar_talks(talks, events)
         self.assertEqual([t["title"] for t in merged], ["Fisher-Rao Geometry", "Another"])
 
-    def test_poster_organizer_chair_attend_lines(self):
+    def test_poster_organizer_chair_lines(self):
         self.assertEqual(
             rt.render_calendar_event({"kind": "poster", "title": "T", "date": "2026-12-01", "venue": "V", "url": "https://u", "location": "L"}),
             "* December 2026: **T**, [V](https://u), L",
@@ -135,10 +141,6 @@ class RenderingTests(unittest.TestCase):
         self.assertEqual(
             rt.render_calendar_event({"kind": "chair", "title": "S", "date": "2026-11-05"}),
             "* November 2026: Session chair: *S*",
-        )
-        self.assertEqual(
-            rt.render_calendar_event({"kind": "attend", "title": "C", "date": "2026-11-05", "location": "L"}),
-            "* November 2026: C, L",
         )
 
     def test_url_without_venue_links_the_title(self):
@@ -156,9 +158,14 @@ class RenderingTests(unittest.TestCase):
         )
 
     def test_blocks_are_split_by_kind(self):
-        events = [{"kind": "poster", "title": "P", "date": "2026-12-02"}, {"kind": "attend", "title": "C", "date": "2026-12-03"}]
+        events = [{"kind": "poster", "title": "P", "date": "2026-12-02"}, {"kind": "chair", "title": "C", "date": "2026-12-03"}]
         self.assertIn("**P**", rt.render_calendar_block("calendar-poster", events))
-        self.assertNotIn("**P**", rt.render_calendar_block("calendar-attend", events))
+        self.assertNotIn("**P**", rt.render_calendar_block("calendar-organizer", events))
+
+    def test_refresh_keeps_meetings_off_the_activities_page(self):
+        text = rt.render_page(rt.ACTIVITIES_PATH.read_text(encoding="utf-8"))
+        self.assertNotIn("## Conferences and meetings", text)
+        self.assertNotIn("calendar-attend:", text)
 
     def test_activities_page_has_all_markers(self):
         text = rt.ACTIVITIES_PATH.read_text(encoding="utf-8")
