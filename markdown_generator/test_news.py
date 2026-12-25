@@ -123,6 +123,11 @@ class PruningTests(unittest.TestCase):
         items = ["* hand"] * 20
         self.assertEqual(un.prune(items, TODAY, 183, 12, 5), (items, 0))
 
+    def test_older_manual_news_does_not_displace_recent_events(self):
+        recent = [self.marked(f"2026-10-{day:02d}") for day in range(20, 15, -1)]
+        items = recent + ["* older manual item"] * 8
+        self.assertEqual(un.prune(items, TODAY, 183, 12, 5), (items, 0))
+
     def test_old_marked_items_are_dropped(self):
         items = [self.marked("2026-10-01", "new")] + [self.marked("2026-01-01", f"old{i}") for i in range(2)] + ["* h"] * 5
         out, dropped = un.prune(items, TODAY, 183, 12, 5)

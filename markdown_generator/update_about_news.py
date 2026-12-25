@@ -19,7 +19,7 @@ Bullets written by this script end with an invisible date marker, e.g.
 Pruning only ever removes marked bullets that lie in the past. Bullets you wrote
 by hand have no marker and are never removed. Rules (see `news:` in
 _data/calendar_sources.yml): past items older than max_age_days go, then the oldest
-past items beyond max_items go, but the list is never cut below min_items.
+past items beyond max_items generated entries go, but the list is never cut below min_items.
 Upcoming items are never removed by age.
 """
 
@@ -311,6 +311,8 @@ def prune(items: List[str], today: dt.date, max_age_days: int, max_items: int, m
     cutoff = today - dt.timedelta(days=max_age_days)
     items = list(items)
     dropped = 0
+    # Older, manually maintained entries must not push recent events off the homepage.
+    generated = sum(parse_marker(line) is not None for line in items)
 
     def removable() -> List[Tuple[dt.date, int]]:
         found = []
@@ -325,7 +327,7 @@ def prune(items: List[str], today: dt.date, max_age_days: int, max_items: int, m
         if not candidates:
             break
         last, idx = candidates[0]
-        if last < cutoff or len(items) > max_items:
+        if last < cutoff or generated - dropped > max_items:
             del items[idx]
             dropped += 1
         else:
