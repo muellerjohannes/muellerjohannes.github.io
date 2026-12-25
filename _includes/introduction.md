@@ -1,4 +1,4 @@
-I work on the mathematical foundations of machine learning, with a focus on optimization and information geometry.
-I am interested in how the geometry of a learning problem influences the convergence of algorithms and the solutions they select.
+I work on the mathematical foundations of machine learning, with a focus on optimization in spaces of functions and probability measures.
+I study how the geometry of these spaces affects which solutions algorithms find and how quickly they converge.
 
 My research spans reinforcement learning, scientific machine learning and generative modeling.
