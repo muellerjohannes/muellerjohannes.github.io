@@ -15,5 +15,5 @@ ignore_event_urls:
 # removed; bullets you wrote by hand stay until you delete them yourself.
 news:
   max_age_days: 183   # past items older than this are dropped (about 6 months)
-  max_items: 12       # above this, the oldest past items are dropped
+  max_items: 12       # source limit for generated items; the homepage shows five
   min_items: 5        # the list is never pruned below this many items
