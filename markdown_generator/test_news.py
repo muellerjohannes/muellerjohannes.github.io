@@ -78,6 +78,28 @@ class SyncTests(unittest.TestCase):
         items, changed, _ = self.sync([hand], [talk("2026-11-05")])
         self.assertEqual((items, changed), ([hand], 0))
 
+    def test_same_title_on_three_dates_survives_repeated_syncs(self):
+        manual = "* On October 2nd, I gave the talk *A Talk* in Leipzig."
+        berlin = talk("2026-12-10", venue="Berlin")
+        london = talk("2027-01-12", venue="London")
+        events = [talk("2026-10-02"), berlin, london]
+        items, changed, _ = self.sync([manual], events)
+        self.assertEqual(changed, 2)
+        self.assertEqual(items, [un.event_bullet(london, TODAY), un.event_bullet(berlin, TODAY), manual])
+        self.assertEqual(self.sync(items, events), (items, 0, 0))
+
+    def test_backfilled_talk_follows_a_more_recent_talk_with_same_title(self):
+        later = talk("2026-12-21")
+        earlier = talk("2026-12-10")
+        items, _, _ = self.sync([un.event_bullet(later, TODAY)], [earlier, later])
+        self.assertEqual(items, [un.event_bullet(later, TODAY), un.event_bullet(earlier, TODAY)])
+
+    def test_handwritten_date_and_title_must_match_in_one_bullet(self):
+        manual = ["* On November 5th, I gave a different talk.", "* My paper *A Talk* appeared."]
+        self.assertEqual(self.sync(manual, [talk("2026-11-05")])[1], 1)
+        old = "* On November 5, 2025, I gave *A Talk*."
+        self.assertEqual(self.sync([old], [talk("2026-11-05")])[1], 1)
+
     def test_cancelled_upcoming_event_is_removed_but_past_one_is_kept(self):
         upcoming = un.event_bullet(talk("2026-11-05"), TODAY)
         past = un.event_bullet(talk("2026-09-05", title="Old"), TODAY)

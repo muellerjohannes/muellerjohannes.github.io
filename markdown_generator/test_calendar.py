@@ -81,6 +81,15 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(talk["location"], "Oxford, UK")
         self.assertEqual(talk["url"], "https://example.org/seminar")
 
+    def test_ignored_url_is_specific_to_date_and_link(self):
+        events = [{"date": "2026-12-10", "url": "https://berlin.example"},
+                  {"date": "2027-01-12", "url": "https://berlin.example"},
+                  {"date": "2027-01-12", "url": "https://london.example"}]
+        fce.filter_event_urls(events, {"ignore_event_urls": [dict(events[1])]})
+        self.assertIn("url", events[0])
+        self.assertNotIn("url", events[1])
+        self.assertEqual(events[2]["url"], "https://london.example")
+
     def test_tag_is_case_insensitive_and_venue_and_url_come_from_notes(self):
         poster = self.by_kind["poster"]
         self.assertEqual(poster["venue"], "NeurIPS Workshop")
