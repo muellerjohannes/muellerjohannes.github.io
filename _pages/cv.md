@@ -1,8 +1,7 @@
 ---
-layout: archive
-title: ""
+title: CV
+section: cv
 permalink: /cv/
-author_profile: true
 ---
 
 ## Academic positions

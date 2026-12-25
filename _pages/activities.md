@@ -1,9 +1,17 @@
 ---
-layout: archive
-title: ""
+title: Activities
+section: activities
 permalink: /activities/
-author_profile: true
+redirect_from: /talks/
 ---
+
+<nav id="categories" aria-label="Activities">
+  <a href="#talks">Talks</a>
+  <a href="#poster-presentations">Posters</a>
+  <a href="#organization">Organization</a>
+  <a href="#reviewing-services">Reviewing</a>
+  <a href="#non-scientific-services">Other service</a>
+</nav>
 
 ## Talks
 <!-- talks:begin -->
@@ -11,7 +19,7 @@ author_profile: true
 * January 2027: *The Advective Fisher-Rao Geometry of Deterministic Measure Transport*, [Finance and Stochastics seminars, Imperial College](https://www.imperial.ac.uk/mathematical-finance/events/finance-and-stochastics/)
 * December 2026: *In which geometry should I train my flow-based generative model?*, [Workshop on Structured Learning: Geometry in Optimization, University of Freiburg](https://www.syscop.de/event/workshop-structured-learning-geometry-optimization)
 * December 2026: *The Advective Fisher-Rao Geometry of Deterministic Measure Transport*, [23rd Annual Berlin-Oxford Young Researchers Meeting on Applied Stochastic Analysis](https://wias-berlin.de/workshops/YRM2026/)
-* November 2026: *Geometry-Aware Preconditioning in Scientific Machine Learning*, [Minisymposium Model-Based Geometry-Aware Preconditioning for Scientific Machine Learning, SIAM Conference on Mathematics of Data Science](https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=89619), Salt Lake City, UT, Vereinigte Staaten
+* November 2026: *Geometry-Aware Preconditioning in Scientific Machine Learning*, [Minisymposium Model-Based Geometry-Aware Preconditioning for Scientific Machine Learning, SIAM Conference on Mathematics of Data Science](https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=89619), Salt Lake City, UT, United States
 * October 2026: *The Advective Fisher-Rao Geometry of Deterministic Measure Transport*, [AG Analysis-Probability, MPI MiS](https://www.mis.mpg.de/events/event/the-advective-fisher-rao-geometry-of-deterministic-measure-transport), Leipzig, Germany
 * August 2026: *The Advective Fisher-Rao Geometry of Deterministic Measure Transport*, [Mini-Workshop on Geometric Methods in Scientific Machine Learning, MFO Oberwolfach](https://www.mfo.de/www/activity/2632b), Oberwolfach, Germany
 * August 2026: *The Advective Fisher-Rao Geometry on Deterministic Flows of Measures*, [Institute for Data Science Foundations (DSF), TUHH](https://www.tuhh.de/dsf/), Hamburg, Germany
@@ -71,11 +79,11 @@ International Conference of Learning Representations, online
 [Deep learning and partial differential equations](https://www.newton.ac.uk/event/mdlw03/) at the Sir Isaac Newton Institute, Cambridge, UK
 
 * October 2021: **The Geometry of Memoryless Stochastic Policy Optimization in Infinite-Horizon Partially Observable Markov Decision Processes**,
-[Geometry & Learning from Data](http://www.birs.ca/events/2021/5-day-workshops/21w5239), BIRS workshop hosted by Casa Matem ́atica Oaxaca (CMO), held online, 
+[Geometry & Learning from Data](http://www.birs.ca/events/2021/5-day-workshops/21w5239), BIRS workshop hosted by Casa Matemática Oaxaca (CMO), held online,
 [poster available](/files/poster_geometry_stationary_distributions-2.pdf)
 
 * August 2021: **The geometry of discounted stationary distributions of Markov decision processes**,
-Workshop on [Workshop on Mathematics of deep learning](https://www.newton.ac.uk/event/mdl/) at the Sir Isaac Newton Institute, Cambridge, UK,
+[Workshop on Mathematics of deep learning](https://www.newton.ac.uk/event/mdl/) at the Sir Isaac Newton Institute, Cambridge, UK,
 [poster available](/files/poster_geometry_stationary_distributions.pdf)
 
 * August 2021: **The geometry of discounted stationary distributions of Markov decision processes**,
@@ -83,7 +91,7 @@ Workshop on [Workshop on Mathematics of deep learning](https://www.newton.ac.uk/
 [poster available](/files/poster_geometry_stationary_distributions.pdf)
 
 * April 2020: **Deep Ritz revisited**,
-[ICLR workshop on Integration of Deep Neural Models and Differential Equations](http://iclr2020deepdiffeq.rice.edu/), held virtually, 
+[ICLR workshop on Integration of Deep Neural Models and Differential Equations](http://iclr2020deepdiffeq.rice.edu/), held virtually,
 [fulltext available](https://arxiv.org/abs/1912.03937)
 
 * April 2020: **On the space-time expressivity of  residual  networks**,
@@ -94,14 +102,14 @@ Workshop on [Workshop on Mathematics of deep learning](https://www.newton.ac.uk/
 <!-- calendar-organizer:begin -->
 <!-- generated from _data/calendar_events.yml by markdown_generator/render_talks.py -- do not edit by hand -->
 <!-- calendar-organizer:end -->
-* August 2026: Co-organizer of the Mini-Workshop [*Geometric Methods in Scientific Machine Learning*](https://www.mfo.de/www/activity/2632b) at MFO Oberwolfach, Oberwolfach
+* August 2026: Co-organizer of the Mini-Workshop [*Geometric Methods in Scientific Machine Learning*](https://www.mfo.de/www/activity/2632b) at MFO Oberwolfach
 * June 2026: Co-organizer of the Mini-Workshop *Scientific Machine Learning* at SIAM Conference on Optimization (OP26), Edinburgh
-* September 2025: Mini-Symposium on *Geometric Optimization Methods for Scientific Machine Learning*, *Geometric Optimization Methods for Scientific Machine Learning* at [ENUMATH 2025](https://enumath2025.eu/), Heidelberg
+* September 2025: Mini-Symposium on *Geometric Optimization Methods for Scientific Machine Learning* at [ENUMATH 2025](https://enumath2025.eu/), Heidelberg
 * August 2022: Workshop *Algebraic Geometry, Combinatorics and Machine Learning*, Max-Planck Institut für Mathematik in den Naturwissenschaften, Leipzig
 
 ## Reviewing Services
 
-* Science Advances 
+* Science Advances
 * SIAM Journal on Mathematical Analysis
 * Neural Networks
 * Information Geometry

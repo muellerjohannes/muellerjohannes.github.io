@@ -3,6 +3,7 @@ title: "Invariance properties of the natural gradient in overparametrised system
 collection: publications
 permalink: /publication/2023-01-01-Invariance-properties-of-the-natural-gradient-in-overparametrised-systems
 date: 2023-01-01
+authors: "Jesse van Oostrum, Johannes Müller, Nihat Ay"
 venue: "Information geometry"
 type: 'published'
 paperurl: 'https://arxiv.org/abs/2206.15273'

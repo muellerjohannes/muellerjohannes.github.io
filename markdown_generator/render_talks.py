@@ -104,7 +104,7 @@ def render_talk(talk: Dict[str, Any]) -> str:
     elif url and not title:
         pieces.append(url)
     if location:
-        pieces.append(location)
+        pieces.append(location.replace("Vereinigte Staaten", "United States"))
 
     label = month_label(talk)
     body = ", ".join(pieces)

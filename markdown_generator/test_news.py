@@ -41,31 +41,43 @@ class FormattingTests(unittest.TestCase):
 
     def test_past_talk_is_past_tense(self):
         line = un.event_bullet(talk("2026-08-13", location="Hamburg"), TODAY)
-        self.assertTrue(line.startswith("* On August 13th, I gave the talk *A Talk* in Hamburg."))
+        self.assertTrue(line.startswith("* 13 Aug 2026: I gave the talk *A Talk* in Hamburg."))
 
     def test_today_still_counts_as_upcoming(self):
         self.assertIn("will give", un.event_bullet(talk("2026-10-21"), TODAY))
 
     def test_organizer_span_and_tense(self):
         ev = {"kind": "organizer", "title": "Workshop", "date": "2026-11-03", "end_date": "2026-11-07", "venue": "MFO"}
-        self.assertIn("* I am organizing *Workshop* at MFO from November 3rd-7th.", un.event_bullet(ev, TODAY))
+        self.assertIn("* 3–7 Nov 2026: I am organizing *Workshop* at MFO.", un.event_bullet(ev, TODAY))
         ev = {"kind": "organizer", "title": "W", "date": "2026-08-31", "end_date": "2026-09-02"}
-        self.assertIn("* I organized *W* from August 31st to September 2nd.", un.event_bullet(ev, TODAY))
+        self.assertIn("* 31 Aug–2 Sep 2026: I organized *W*.", un.event_bullet(ev, TODAY))
         ev = {"kind": "organizer", "title": "W", "date": "2026-11-05"}
-        self.assertIn("* I am organizing *W* on November 5th.", un.event_bullet(ev, TODAY))
+        self.assertIn("* 5 Nov 2026: I am organizing *W*.", un.event_bullet(ev, TODAY))
 
     def test_running_organizer_event_is_present_tense(self):
         ev = {"kind": "organizer", "title": "W", "date": "2026-10-19", "end_date": "2026-10-23"}
-        self.assertIn("I am organizing *W* from October 19th-23rd.", un.event_bullet(ev, TODAY))
+        self.assertIn("19–23 Oct 2026: I am organizing *W*.", un.event_bullet(ev, TODAY))
 
-    def test_ordinals(self):
-        self.assertEqual([un.ordinal(d) for d in (1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 31)],
-                         ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "31st"])
+    def test_cross_year_date_range(self):
+        self.assertEqual(un.news_date(dt.date(2026, 12, 31), dt.date(2027, 1, 2)), "31 Dec 2026–2 Jan 2027")
+
+    def test_publication_has_date_column_and_link(self):
+        item = {"title": "New Paper", "url": "https://paper", "venue": "Journal"}
+        line = un.format_publication_bullet(item)
+        self.assertTrue(line.startswith(f"* {un.news_date(dt.date.today())}: [*New Paper*](https://paper) was published in Journal."))
+        self.assertEqual(un.parse_marker(line)["kind"], "pub")
 
 
 class SyncTests(unittest.TestCase):
     def sync(self, items, events, today=TODAY):
         return un.sync_events(items, events, today, 183)
+
+    def test_publication_batch_keeps_upcoming_talks_visible(self):
+        later = un.event_bullet(talk("2027-01-12"), TODAY)
+        sooner = un.event_bullet(talk("2026-11-05"), TODAY)
+        papers = [f"* Paper {n} <!-- news:pub:2026-10-21 -->" for n in range(5)]
+        result = un.prioritize_upcoming(papers + [later, sooner, "* manual"], TODAY)
+        self.assertEqual(result, [later, sooner] + papers + ["* manual"])
 
     def test_new_event_is_added_on_top(self):
         items, changed, removed = self.sync(["* hand written"], [talk("2026-11-05")])
@@ -88,6 +100,13 @@ class SyncTests(unittest.TestCase):
         hand = "* On November 5th, I will give the talk *A Talk* at Seminar."
         items, changed, _ = self.sync([hand], [talk("2026-11-05")])
         self.assertEqual((items, changed), ([hand], 0))
+
+    def test_compact_handwritten_news_matches_date_and_url(self):
+        manual = "* 2 Oct 2026: I spoke at [Seminar](https://series)."
+        events = [talk(date, url="https://series") for date in ("2026-10-02", "2026-11-02")]
+        items, changed, _ = self.sync([manual], events)
+        self.assertEqual(changed, 1)
+        self.assertEqual(items, [un.event_bullet(events[1], TODAY), manual])
 
     def test_same_title_on_three_dates_survives_repeated_syncs(self):
         manual = "* On October 2nd, I gave the talk *A Talk* in Leipzig."

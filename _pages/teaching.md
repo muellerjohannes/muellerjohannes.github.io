@@ -1,8 +1,7 @@
 ---
-layout: archive
-title: ""
+title: Teaching
+section: teaching
 permalink: /teaching/
-author_profile: true
 ---
 
 ## Courses
@@ -12,16 +11,13 @@ author_profile: true
 * Summer term 2024: Seminar on *Approximation properties of neural networks*, RWTH Aachen
 * Winter term 2024: Teaching assistant for *Mathematical Foundations of Deep Learning*, RWTH Aachen
 
-## Supervisions
-
 ### Master thesis
 
-* Reza Zolnouri, Master thesis in Mathematics 2024, *The Role of the Geometry in Policy Mirror Descent*, Next position: PhD Student at RWTH Aachen University
+* Reza Zolnouri, Master thesis in Mathematics 2024, *The Role of the Geometry in Policy Mirror Descent*, Next position: PhD student at RWTH Aachen University
 
-* Jonas Nießen, Master thesis in Mathematics 2024, *Optimization guarantees for Physics-Informed Neural Networks*, Next position: PhD Student at RWTH Aachen University
+* Jonas Nießen, Master thesis in Mathematics 2024, *Optimization guarantees for Physics-Informed Neural Networks*, Next position: PhD student at RWTH Aachen University
 
 
-### Research interns 
+### Research interns
 
-*  Friedrich Wicke, Undergraduate intern in Mathematics, 2022 *State-Action Geometry of Multi-Agent Problems*, Next position: Master Student at ETH Zurich
-
+* Friedrich Wicke, Undergraduate intern in Mathematics, 2022, *State-Action Geometry of Multi-Agent Problems*, Next position: Master’s student at ETH Zurich

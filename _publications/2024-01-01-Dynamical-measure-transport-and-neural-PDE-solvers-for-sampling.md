@@ -3,6 +3,7 @@ title: "Dynamical measure transport and neural PDE solvers for sampling"
 collection: publications
 permalink: /publication/2024-01-01-Dynamical-measure-transport-and-neural-PDE-solvers-for-sampling
 date: 2024-01-01
+authors: "Jingtong Sun, Julius Berner, Lorenz Richter, Marius Zeinhofer, Johannes Müller, Kamyar Azizzadenesheli, Anima Anandkumar"
 venue: "arXiv preprint arXiv:2407.07873"
 type: 'preprint'
 paperurl: 'https://arxiv.org/abs/2407.07873'
