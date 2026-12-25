@@ -9,6 +9,8 @@ include_from: "2026-09-01"
 ignore_event_urls:
   - date: "2027-01-12"
     url: https://wias-berlin.de/workshops/YRM2026/
+    venue: Finance and Stochastics seminars, Imperial College
+    fallback: https://www.imperial.ac.uk/mathematical-finance/events/finance-and-stochastics/
 
 # Rules for the About-page News list (see markdown_generator/update_about_news.py).
 # Only bullets written by the bots (they end with an invisible date marker) are ever
