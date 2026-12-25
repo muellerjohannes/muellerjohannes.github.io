@@ -9,9 +9,7 @@ redirect_from:
 
 I am a postdoc in the [Stochastic Analysis in the Sciences](https://rg-sais.de/) group at TU Berlin.
 
-I study how the geometry of a learning problem can guide the design and analysis of optimization algorithms. I work on [natural gradient methods](https://proceedings.mlr.press/v202/muller23b.html) for solving PDEs with neural networks and on the convergence of [policy gradient methods](https://doi.org/10.1007/s41884-023-00106-z) in reinforcement learning.
-
-In my recent work on flow-based generative models, I study how perturbations of a velocity field affect the probability measures it transports. Benjamin Gess and I introduced the [advective Fisher–Rao metric](https://arxiv.org/abs/2608.12111) to quantify this effect.
+{% include introduction.md %}
 
 {% comment %}Keep the full Markdown list for both update scripts. Render only the first five bullets.{% endcomment %}
 {% capture news_source %}
@@ -21,7 +19,7 @@ In my recent work on flow-based generative models, I study how perturbations of 
 * On December 21st, I gave the talk [*In which geometry should I train my flow-based generative model?*](https://www.syscop.de/event/workshop-structured-learning-geometry-optimization) at Workshop on Structured Learning: Geometry in Optimization, University of Freiburg. <!-- news:talk:2026-12-21:f4586c0f -->
 * On December 10th, I gave the talk [*The Advective Fisher-Rao Geometry of Deterministic Measure Transport*](https://wias-berlin.de/workshops/YRM2026/) at 23rd Annual Berlin-Oxford Young Researchers Meeting on Applied Stochastic Analysis. <!-- news:talk:2026-12-10:12242f74 -->
 * On November 18th, I gave the talk [*Geometry-Aware Preconditioning in Scientific Machine Learning*](https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=89619) at Minisymposium Model-Based Geometry-Aware Preconditioning for Scientific Machine Learning, SIAM Conference on Mathematics of Data Science. <!-- news:talk:2026-11-18:b3e26485 -->
-* On October 2nd, I will give the talk [*The Advective Fisher-Rao Geometry of Deterministic Measure Transport*](https://www.mis.mpg.de/events/event/the-advective-fisher-rao-geometry-of-deterministic-measure-transport) at AG Analysis-Probability, MPI MiS.
+* On October 2nd, I gave the talk [*The Advective Fisher-Rao Geometry of Deterministic Measure Transport*](https://www.mis.mpg.de/events/event/the-advective-fisher-rao-geometry-of-deterministic-measure-transport) at AG Analysis-Probability, MPI MiS.
 * On September 9, a new publication [*Curvature-Aware Optimization for High-Accuracy Physics-Informed Neural Networks*](https://doi.org/10.1016/j.cma.2026.119289) appeared in Computer Methods in Applied Mechanics and Engineering (2026).
 * On August 13th, I gave the talk *The Advective Fisher-Rao Geometry on Deterministic Flows of Measures* at the [Institute for Data Science Foundations (TUHH)](https://www.tuhh.de/dsf/).
 * From August 3rd-7th, together with Siddhartha Mishra and Marius Zeinhofer, I organized a Mini-Workshop on [**Geometric Methods in Scientific Machine Learning**](https://www.mfo.de/www/activity/2632b) at Mathematisches Forschungsinstitut Oberwolfach.
