@@ -18,7 +18,6 @@ the Talks block (skipping ones already in talks.yml), the others go into their
 own marked blocks:
 
     calendar-poster     -> "Poster presentations"
-    calendar-attend     -> "Conferences and meetings"
     calendar-organizer  -> "Organization"   ([organizer] and [chair])
 
 Run:  python3 markdown_generator/render_talks.py [--check]
@@ -44,7 +43,6 @@ GENERATED_NOTE = "<!-- generated from _data/talks.yml by markdown_generator/rend
 
 CALENDAR_BLOCKS = {
     "calendar-poster": {"poster"},
-    "calendar-attend": {"attend"},
     "calendar-organizer": {"organizer", "chair"},
 }
 
@@ -177,19 +175,18 @@ def render_calendar_event(event: Dict[str, Any]) -> str:
         if shown and linked:
             shown = f"[{shown}]({url})"
         pieces = [shown, place or (url if not title else ""), location]
-    elif kind == "attend":
-        name = title or str(event.get("venue", "") or "").strip()
-        pieces = [f"[{name}]({url})" if url and name else name, location]
     elif kind == "chair":
         shown = f"*{title}*" if title else ""
         if shown and linked:
             shown = f"[{shown}]({url})"
         pieces = [f"Session chair: {shown}" if shown else "Session chair", place, location]
-    else:  # organizer
+    elif kind == "organizer":
         shown = f"*{title}*" if title else ""
         if shown and linked:
             shown = f"[{shown}]({url})"
         pieces = [f"Organizer of {shown}" if shown else "Organizer", place, location]
+    else:
+        raise ValueError(f"Unsupported calendar event kind: {kind}")
     body = ", ".join(p for p in pieces if p)
     return f"* {label}: {body}" if label else f"* {body}"
 
