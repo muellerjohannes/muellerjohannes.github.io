@@ -1,14 +1,4 @@
-_site/
-
+dist/
 __pycache__/
-*.pyc
-Claude outputs/
-
+.venv/
 .DS_Store
-**/.DS_Store
-
-.bundle/
-.jekyll-cache/
-.sass-cache/
-vendor/
-Gemfile.lock

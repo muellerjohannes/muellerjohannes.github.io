@@ -1,8 +1,3 @@
----
-title: Notes
-permalink: /notes/
----
-
 ## Notes
 
 Often when learning something new I try to put it into my own words in order to understand it better. Here are some random examples. Feel free to have a look, however since those are not proofread treat them carefully and please let me know any small and big mistakes you find!

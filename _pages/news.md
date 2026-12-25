@@ -1,17 +1,3 @@
----
-title: Home
-section: home
-permalink: /
-redirect_from:
-  - /about/
-  - /about.html
-  - /research/
----
-
-{% include introduction.md %}
-
-{% comment %}Keep the full Markdown list for both update scripts. Render only the first five bullets.{% endcomment %}
-{% capture news_source %}
 ## News
 
 * 12 Jan 2027: I will speak at Imperial College London’s [Finance and Stochastics Seminar](https://www.imperial.ac.uk/mathematical-finance/events/finance-and-stochastics/). <!-- news:talk:2027-01-12:12242f74 -->
@@ -26,8 +12,3 @@ redirect_from:
 * In June, together with Martin Holler, Erion Morina, and Konstantin Riedl, I organized a Mini-Workshop on [**Scientific Machine Learning**](https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=87674) at SIAM Conference on Optimization (OP26) in Edinburgh.
 * On June 3rd, I gave a talk at the Minisymposium [Implicit Bias in Neural Network Optimization](https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=87736) at SIAM Conference on Optimization (OP26) in Edinburgh.
 * On April 30th, I gave a talk at the [Workshop on Structured Learning: Constraints and Geometry in Reinforcement Learning and Scientific Machine Learning](https://www.syscop.de/event/workshop-structured-learning-constraints-and-geometry-reinforcement-learning-and-scientific) at the University of Freiburg.
-{% endcapture %}
-{% capture bullet %}
-* {% endcapture %}
-{% assign news = news_source | split: bullet %}
-{{ news.first }}{% for item in news offset:1 limit:5 %}{{ bullet }}{{ item }}{% endfor %}

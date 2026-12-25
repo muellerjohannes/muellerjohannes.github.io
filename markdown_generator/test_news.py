@@ -187,7 +187,7 @@ class PruningTests(unittest.TestCase):
 
 class RepositoryTests(unittest.TestCase):
     def test_about_page_has_a_news_list(self):
-        lines = un.ABOUT_PATH.read_text(encoding="utf-8").splitlines()
+        lines = un.NEWS_PATH.read_text(encoding="utf-8").splitlines()
         block = un.split_news(lines)
         self.assertIsNotNone(block)
         self.assertGreater(block[1] - block[0], 0)

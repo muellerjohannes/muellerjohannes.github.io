@@ -1,9 +1,3 @@
----
-title: CV
-section: cv
-permalink: /cv/
----
-
 ## Academic positions
 
 * Since 2025: Postdoctoral Researcher with [Benjamin Gess](https://bgess.de), Institut für Mathematik, Technische Universität Berlin

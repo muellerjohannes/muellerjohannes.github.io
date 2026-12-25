@@ -1,5 +1,4 @@
 name: Publications Pipeline
-
 on:
   workflow_dispatch:
   schedule:
@@ -10,67 +9,27 @@ permissions:
   pull-requests: write
 
 jobs:
-  update-publications:
+  publications:
     runs-on: ubuntu-24.04
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup Python
-        uses: actions/setup-python@v6
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
-
-      - name: Install dependencies
-        run: python -m pip install --upgrade pip requests pyyaml
-
-      - name: Run publication tests
-        run: python3 markdown_generator/test_publications.py
-
-      - name: Update publication sources and merge
-        run: python3 markdown_generator/update_publications.py
-
-      - name: Regenerate publication markdown files
-        run: python3 markdown_generator/pubsFromBib.py
-
-      - name: Update about-page publication news
-        run: python3 markdown_generator/update_about_news.py
-
-      - name: Re-run tests against the regenerated data
-        run: python3 markdown_generator/test_publications.py
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v6
-        with:
-          name: publication-pipeline
-          path: |
-            markdown_generator/publications.bib
-            _data/publication_updates.yml
-            _pages/about.md
-            _publications
-
-      - name: Create pull request
-        uses: peter-evans/create-pull-request@v8
+          python-version: "3.12"
+      - run: python -m pip install PyYAML Markdown requests
+      - name: Refresh the bibliography and news
+        run: |
+          python markdown_generator/update_publications.py
+          python markdown_generator/update_about_news.py
+          python build.py
+          python -m unittest discover -s markdown_generator
+      - uses: peter-evans/create-pull-request@v8
         with:
           branch: bot/publications-pipeline
-          title: "chore: update publications and publication news"
-          commit-message: "chore: update publications and publication news"
-          body: |
-            Automated publications pipeline update.
-
-            Includes:
-            - refreshed `markdown_generator/publications.bib` (bot-owned file)
-            - regenerated `_publications/*.md`
-            - updated `_data/publication_updates.yml`
-            - updated publication items under `## News` in `_pages/about.md`
-
-            Not touched by the bot: `markdown_generator/publications_manual.bib`
-            and `_data/publication_overrides.yml`.
-
-            Review checklist:
-            - Verify new publications and arXiv -> published transitions.
-            - Check that nothing landed in the wrong section; correct it in
-              `_data/publication_overrides.yml` rather than in the generated files.
-            - Verify generated news bullets are correct.
-            - Merge only if updates are accurate.
+          title: Update bibliography and publication news
+          commit-message: Refresh bibliography and publication news
+          add-paths: |
+            markdown_generator/publications.bib
+            _data/publication_updates.yml
+            _pages/news.md
+          body: Check for duplicate works, correct venues and publication status before merging.

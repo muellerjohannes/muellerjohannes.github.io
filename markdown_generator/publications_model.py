@@ -1,10 +1,5 @@
 """Single source of truth for publication identity, classification and venue.
 
-Every consumer (the harvesting bot, the markdown generator, the tests) uses the
-functions in this module.  Nothing else is allowed to decide whether a work is
-a preprint, a workshop paper or a publication -- the Liquid templates only read
-the ``type`` field that is written here.
-
 Precedence, highest first:
 
 1. ``_data/publication_overrides.yml``   -- your editorial decisions

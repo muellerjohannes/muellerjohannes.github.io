@@ -41,7 +41,7 @@ PAGES_DIR = ROOT / "_pages"
 
 CONFIG_PATH = DATA_DIR / "publication_sources.yml"
 UPDATES_PATH = DATA_DIR / "publication_updates.yml"
-ABOUT_PATH = PAGES_DIR / "about.md"
+NEWS_PATH = PAGES_DIR / "news.md"
 CALENDAR_CONFIG_PATH = DATA_DIR / "calendar_sources.yml"
 CALENDAR_EVENTS_PATH = DATA_DIR / "calendar_events.yml"
 
@@ -95,7 +95,7 @@ def update_about_news(max_items: int = 0) -> int:
     if not relevant:
         return 0
 
-    lines = ABOUT_PATH.read_text(encoding="utf-8").splitlines()
+    lines = NEWS_PATH.read_text(encoding="utf-8").splitlines()
     block = split_news(lines)
     if block is None:
         return 0
@@ -114,7 +114,7 @@ def update_about_news(max_items: int = 0) -> int:
     merged = prioritize_upcoming(new_bullets + existing, dt.date.today())
 
     updated = lines[:start] + merged + lines[end:]
-    ABOUT_PATH.write_text("\n".join(updated) + "\n", encoding="utf-8")
+    NEWS_PATH.write_text("\n".join(updated) + "\n", encoding="utf-8")
     return len(new_bullets)
 
 
@@ -318,7 +318,7 @@ def update_event_news(today: Optional[dt.date] = None) -> Dict[str, int]:
     today = today or dt.date.today()
     settings = load_news_settings()
     events = load_news_events()
-    lines = ABOUT_PATH.read_text(encoding="utf-8").splitlines()
+    lines = NEWS_PATH.read_text(encoding="utf-8").splitlines()
     block = split_news(lines)
     if block is None:
         return {"changed": 0, "removed": 0, "pruned": 0}
@@ -326,7 +326,7 @@ def update_event_news(today: Optional[dt.date] = None) -> Dict[str, int]:
     items, changed, removed = sync_events(lines[start:end], events, today, settings["max_age_days"])
     items, pruned = prune(items, today, settings["max_age_days"], settings["max_items"], settings["min_items"])
     if items != lines[start:end]:
-        ABOUT_PATH.write_text("\n".join(lines[:start] + items + lines[end:]) + "\n", encoding="utf-8")
+        NEWS_PATH.write_text("\n".join(lines[:start] + items + lines[end:]) + "\n", encoding="utf-8")
     return {"changed": changed, "removed": removed, "pruned": pruned}
 
 

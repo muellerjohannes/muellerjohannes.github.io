@@ -1,26 +1,7 @@
-#!/usr/bin/env python3
-"""Render the Talks section of `_pages/activities.md` from `_data/talks.yml`.
+"""Talks come directly from the verified list and calendar at build time.
 
-`_data/talks.yml` is the single source of truth for talks: the talk-candidate
-bot proposes entries there, you edit them there, and this script renders the
-list into the marked block of the activities page. Everything between
-
-    <!-- talks:begin -->
-    <!-- talks:end -->
-
-is generated -- do not edit it by hand, it is overwritten on every run.
-
-Only entries with `status: verified` (or `published`) are rendered.
-
-Tagged events imported from the private calendar (`_data/calendar_events.yml`,
-see fetch_calendar_events.py) are rendered too: `[talk]` events are merged into
-the Talks block (skipping ones already in talks.yml), the others go into their
-own marked blocks:
-
-    calendar-poster     -> "Poster presentations"
-    calendar-organizer  -> "Organization"   ([organizer] and [chair])
-
-Run:  python3 markdown_generator/render_talks.py [--check]
+The calendar workflow also updates the poster and organization sections of
+activities.md. Both the website and the private CV read those sections.
 """
 
 from __future__ import annotations
@@ -36,10 +17,6 @@ ROOT = Path(__file__).resolve().parents[1]
 TALKS_PATH = ROOT / "_data" / "talks.yml"
 CALENDAR_PATH = ROOT / "_data" / "calendar_events.yml"
 ACTIVITIES_PATH = ROOT / "_pages" / "activities.md"
-
-BEGIN = "<!-- talks:begin -->"
-END = "<!-- talks:end -->"
-GENERATED_NOTE = "<!-- generated from _data/talks.yml by markdown_generator/render_talks.py -- do not edit by hand -->"
 
 CALENDAR_BLOCKS = {
     "calendar-poster": {"poster"},
@@ -111,22 +88,8 @@ def render_talk(talk: Dict[str, Any]) -> str:
     return f"* {label}: {body}" if label else f"* {body}"
 
 
-def render_block(talks: List[Dict[str, Any]]) -> str:
-    ordered = sorted(talks, key=sort_key, reverse=True)
-    lines = [BEGIN, GENERATED_NOTE]
-    lines.extend(render_talk(talk) for talk in ordered)
-    lines.append(END)
-    return "\n".join(lines)
-
-
-def replace_block(text: str, block: str) -> str:
-    if BEGIN not in text or END not in text:
-        raise SystemExit(
-            f"markers {BEGIN} / {END} not found in {ACTIVITIES_PATH.name}; add them around the talks list"
-        )
-    head, rest = text.split(BEGIN, 1)
-    _, tail = rest.split(END, 1)
-    return head + block + tail
+def render_block(talks):
+    return "\n".join(render_talk(t) for t in sorted(talks, key=sort_key, reverse=True))
 
 
 def load_calendar_events() -> List[Dict[str, Any]]:
@@ -213,8 +176,6 @@ def render_page(text: str) -> str:
     """Return `text` with every generated block replaced by freshly rendered content."""
 
     events = load_calendar_events()
-    talks = merge_calendar_talks(load_talks(), events)
-    text = replace_block(text, render_block(talks))
     for name in CALENDAR_BLOCKS:
         text = replace_named_block(text, name, render_calendar_block(name, events))
     return text
@@ -228,7 +189,7 @@ def main() -> int:
 
     if check_only:
         if updated != current:
-            print("OUT OF DATE: activities.md does not match _data/talks.yml")
+            print("OUT OF DATE: activities.md does not match calendar events")
             return 1
         print(f"up to date ({len(talks)} talks)")
         return 0

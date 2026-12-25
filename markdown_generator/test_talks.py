@@ -48,16 +48,16 @@ class RenderingTests(unittest.TestCase):
             {"title": "older", "date": "2020-04", "venue": "v"},
         ]
         block = rt.render_block(talks).splitlines()
-        self.assertIn("*month*", block[2])
-        self.assertIn("*day*", block[3])
-        self.assertIn("*older*", block[4])
+        self.assertIn("*month*", block[0])
+        self.assertIn("*day*", block[1])
+        self.assertIn("*older*", block[2])
 
     def test_only_verified_talks_are_published(self):
         self.assertEqual(rt.PUBLISHABLE, {"verified", "published"})
 
 
 class RepositoryConsistencyTests(unittest.TestCase):
-    def test_activities_page_matches_talks_yaml(self):
+    def test_activities_page_matches_calendar(self):
         current = rt.ACTIVITIES_PATH.read_text(encoding="utf-8")
         self.assertEqual(
             rt.render_page(current),

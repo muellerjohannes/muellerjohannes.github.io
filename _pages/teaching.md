@@ -1,9 +1,3 @@
----
-title: Teaching
-section: teaching
-permalink: /teaching/
----
-
 ## Courses
 
 * Winter term 2025: Teaching assistant for *Mathematics for Economists I*, TU Berlin
