@@ -23,38 +23,61 @@ def talk(date, title="A Talk", **kw):
 
 
 class FormattingTests(unittest.TestCase):
-    def test_upcoming_talk_is_future_tense_with_linked_title(self):
-        line = un.event_bullet(talk("2026-11-05", venue="Seminar", url="https://u"), TODAY)
-        self.assertTrue(line.startswith("* On November 5th, I will give the talk [*A Talk*](https://u) at Seminar."))
+    def test_upcoming_talk_links_the_venue(self):
+        line = un.event_bullet(talk("2026-11-05", venue="Imperial College London", url="https://u"), TODAY)
+        self.assertTrue(line.startswith("* 5 Nov 2026: I will speak at [Imperial College London](https://u)."))
         self.assertIn("<!-- news:talk:2026-11-05:", line)
+
+    def test_short_venue_keeps_event_link_when_tense_changes(self):
+        event = talk("2027-01-12", venue="Seminar", url="https://u",
+                     news_venue="Imperial College London’s [Finance and Stochastics Seminar]")
+        before = un.event_bullet(event, dt.date(2027, 1, 12))
+        after = un.event_bullet(event, dt.date(2027, 1, 13))
+        self.assertIn("I will speak at Imperial College London’s [Finance and Stochastics Seminar](https://u).", before)
+        self.assertEqual(after, before.replace("will speak", "spoke"))
+        del event["url"]
+        self.assertIn("I spoke at Imperial College London’s Finance and Stochastics Seminar.",
+                      un.event_bullet(event, dt.date(2027, 1, 13)))
 
     def test_past_talk_is_past_tense(self):
         line = un.event_bullet(talk("2026-08-13", location="Hamburg"), TODAY)
-        self.assertTrue(line.startswith("* On August 13th, I gave the talk *A Talk* in Hamburg."))
+        self.assertTrue(line.startswith("* 13 Aug 2026: I gave the talk *A Talk* in Hamburg."))
 
     def test_today_still_counts_as_upcoming(self):
         self.assertIn("will give", un.event_bullet(talk("2026-10-21"), TODAY))
 
     def test_organizer_span_and_tense(self):
         ev = {"kind": "organizer", "title": "Workshop", "date": "2026-11-03", "end_date": "2026-11-07", "venue": "MFO"}
-        self.assertIn("* I am organizing *Workshop* at MFO from November 3rd-7th.", un.event_bullet(ev, TODAY))
+        self.assertIn("* 3–7 Nov 2026: I am organizing *Workshop* at MFO.", un.event_bullet(ev, TODAY))
         ev = {"kind": "organizer", "title": "W", "date": "2026-08-31", "end_date": "2026-09-02"}
-        self.assertIn("* I organized *W* from August 31st to September 2nd.", un.event_bullet(ev, TODAY))
+        self.assertIn("* 31 Aug–2 Sep 2026: I organized *W*.", un.event_bullet(ev, TODAY))
         ev = {"kind": "organizer", "title": "W", "date": "2026-11-05"}
-        self.assertIn("* I am organizing *W* on November 5th.", un.event_bullet(ev, TODAY))
+        self.assertIn("* 5 Nov 2026: I am organizing *W*.", un.event_bullet(ev, TODAY))
 
     def test_running_organizer_event_is_present_tense(self):
         ev = {"kind": "organizer", "title": "W", "date": "2026-10-19", "end_date": "2026-10-23"}
-        self.assertIn("I am organizing *W* from October 19th-23rd.", un.event_bullet(ev, TODAY))
+        self.assertIn("19–23 Oct 2026: I am organizing *W*.", un.event_bullet(ev, TODAY))
 
-    def test_ordinals(self):
-        self.assertEqual([un.ordinal(d) for d in (1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 31)],
-                         ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "31st"])
+    def test_cross_year_date_range(self):
+        self.assertEqual(un.news_date(dt.date(2026, 12, 31), dt.date(2027, 1, 2)), "31 Dec 2026–2 Jan 2027")
+
+    def test_publication_has_date_column_and_link(self):
+        item = {"title": "New Paper", "url": "https://paper", "venue": "Journal"}
+        line = un.format_publication_bullet(item)
+        self.assertTrue(line.startswith(f"* {un.news_date(dt.date.today())}: [*New Paper*](https://paper) was published in Journal."))
+        self.assertEqual(un.parse_marker(line)["kind"], "pub")
 
 
 class SyncTests(unittest.TestCase):
     def sync(self, items, events, today=TODAY):
         return un.sync_events(items, events, today, 183)
+
+    def test_publication_batch_keeps_upcoming_talks_visible(self):
+        later = un.event_bullet(talk("2027-01-12"), TODAY)
+        sooner = un.event_bullet(talk("2026-11-05"), TODAY)
+        papers = [f"* Paper {n} <!-- news:pub:2026-10-21 -->" for n in range(5)]
+        result = un.prioritize_upcoming(papers + [later, sooner, "* manual"], TODAY)
+        self.assertEqual(result, [later, sooner] + papers + ["* manual"])
 
     def test_new_event_is_added_on_top(self):
         items, changed, removed = self.sync(["* hand written"], [talk("2026-11-05")])
@@ -78,6 +101,35 @@ class SyncTests(unittest.TestCase):
         items, changed, _ = self.sync([hand], [talk("2026-11-05")])
         self.assertEqual((items, changed), ([hand], 0))
 
+    def test_compact_handwritten_news_matches_date_and_url(self):
+        manual = "* 2 Oct 2026: I spoke at [Seminar](https://series)."
+        events = [talk(date, url="https://series") for date in ("2026-10-02", "2026-11-02")]
+        items, changed, _ = self.sync([manual], events)
+        self.assertEqual(changed, 1)
+        self.assertEqual(items, [un.event_bullet(events[1], TODAY), manual])
+
+    def test_same_title_on_three_dates_survives_repeated_syncs(self):
+        manual = "* On October 2nd, I gave the talk *A Talk* in Leipzig."
+        berlin = talk("2026-12-10", venue="Berlin")
+        london = talk("2027-01-12", venue="London")
+        events = [talk("2026-10-02"), berlin, london]
+        items, changed, _ = self.sync([manual], events)
+        self.assertEqual(changed, 2)
+        self.assertEqual(items, [un.event_bullet(london, TODAY), un.event_bullet(berlin, TODAY), manual])
+        self.assertEqual(self.sync(items, events), (items, 0, 0))
+
+    def test_backfilled_talk_follows_a_more_recent_talk_with_same_title(self):
+        later = talk("2026-12-21")
+        earlier = talk("2026-12-10")
+        items, _, _ = self.sync([un.event_bullet(later, TODAY)], [earlier, later])
+        self.assertEqual(items, [un.event_bullet(later, TODAY), un.event_bullet(earlier, TODAY)])
+
+    def test_handwritten_date_and_title_must_match_in_one_bullet(self):
+        manual = ["* On November 5th, I gave a different talk.", "* My paper *A Talk* appeared."]
+        self.assertEqual(self.sync(manual, [talk("2026-11-05")])[1], 1)
+        old = "* On November 5, 2025, I gave *A Talk*."
+        self.assertEqual(self.sync([old], [talk("2026-11-05")])[1], 1)
+
     def test_cancelled_upcoming_event_is_removed_but_past_one_is_kept(self):
         upcoming = un.event_bullet(talk("2026-11-05"), TODAY)
         past = un.event_bullet(talk("2026-09-05", title="Old"), TODAY)
@@ -99,6 +151,11 @@ class PruningTests(unittest.TestCase):
 
     def test_hand_written_bullets_are_never_removed(self):
         items = ["* hand"] * 20
+        self.assertEqual(un.prune(items, TODAY, 183, 12, 5), (items, 0))
+
+    def test_older_manual_news_does_not_displace_recent_events(self):
+        recent = [self.marked(f"2026-10-{day:02d}") for day in range(20, 15, -1)]
+        items = recent + ["* older manual item"] * 8
         self.assertEqual(un.prune(items, TODAY, 183, 12, 5), (items, 0))
 
     def test_old_marked_items_are_dropped(self):

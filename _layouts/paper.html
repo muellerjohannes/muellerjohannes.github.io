@@ -1,0 +1,7 @@
+---
+layout: default
+---
+<h2>{{ page.title | escape }}</h2>
+<p>{{ page.authors | escape }}</p>
+<p class="venue">{{ page.venue | escape }} ({{ page.date | date: "%Y" }})</p>
+{{ content }}

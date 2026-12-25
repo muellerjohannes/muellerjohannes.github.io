@@ -4,7 +4,7 @@
 
 Two modes:
 
-  update_about_news.py            publications: prepend bullets for new publications
+  update_about_news.py            publications: add bullets for new publications
                                   and arXiv -> published transitions (reads
                                   _data/publication_updates.yml).
   update_about_news.py --events   events: add/refresh bullets for [talk] and
@@ -19,7 +19,7 @@ Bullets written by this script end with an invisible date marker, e.g.
 Pruning only ever removes marked bullets that lie in the past. Bullets you wrote
 by hand have no marker and are never removed. Rules (see `news:` in
 _data/calendar_sources.yml): past items older than max_age_days go, then the oldest
-past items beyond max_items go, but the list is never cut below min_items.
+past items beyond max_items generated entries go, but the list is never cut below min_items.
 Upcoming items are never removed by age.
 """
 
@@ -63,43 +63,26 @@ def load_yaml(path: Path) -> Dict[str, Any]:
         return yaml.safe_load(handle) or {}
 
 
+def news_date(start: dt.date, end: Optional[dt.date] = None) -> str:
+    """The prefix before the colon becomes the date column on the homepage."""
+    date = f"{start.day} {MONTHS[start.month - 1][:3]} {start.year}"
+    if not end or end <= start:
+        return date
+    if start.year != end.year:
+        return f"{date}–{news_date(end)}"
+    if start.month != end.month:
+        return f"{start.day} {MONTHS[start.month - 1][:3]}–{news_date(end)}"
+    return f"{start.day}–{news_date(end)}"
+
+
 def format_publication_bullet(item: Dict[str, str]) -> str:
-    title = item.get("title", "New publication")
-    venue = item.get("venue", "")
-    url = item.get("url", "")
-    year = item.get("year", "")
     today = dt.date.today()
-    date_label = today.strftime("%B %-d")
-    marker = f" <!-- news:pub:{today.isoformat()} -->"
-    return _format_publication_bullet(item, date_label, url, title, venue, year) + marker
-
-
-def _format_publication_bullet(item, date_label, url, title, venue, year) -> str:
-
-    if item.get("change") == "arxiv_to_published":
-        if venue and year:
-            return (
-                f"* On {date_label}, my preprint [*{title}*]({url}) was published in {venue} ({year})."
-                if url
-                else f"* On {date_label}, my preprint *{title}* was published in {venue} ({year})."
-            )
-        return (
-            f"* On {date_label}, my preprint [*{title}*]({url}) is now published."
-            if url
-            else f"* On {date_label}, my preprint *{title}* is now published."
-        )
-
-    if venue and year:
-        return (
-            f"* On {date_label}, a new publication [*{title}*]({url}) appeared in {venue} ({year})."
-            if url
-            else f"* On {date_label}, a new publication *{title}* appeared in {venue} ({year})."
-        )
-    return (
-        f"* On {date_label}, a new publication [*{title}*]({url}) was added."
-        if url
-        else f"* On {date_label}, a new publication *{title}* was added."
-    )
+    title = item.get("title") or "New publication"
+    url = item.get("url")
+    paper = f"[*{title}*]({url})" if url else f"*{title}*"
+    venue = item.get("venue")
+    where = f" in {venue}" if venue else ""
+    return f"* {news_date(today)}: {paper} was published{where}. <!-- news:pub:{today.isoformat()} -->"
 
 
 def update_about_news(max_items: int = 0) -> int:
@@ -113,22 +96,10 @@ def update_about_news(max_items: int = 0) -> int:
         return 0
 
     lines = ABOUT_PATH.read_text(encoding="utf-8").splitlines()
-    news_idx = None
-    for idx, line in enumerate(lines):
-        if line.strip() == "## News":
-            news_idx = idx
-            break
-    if news_idx is None:
+    block = split_news(lines)
+    if block is None:
         return 0
-
-    start = news_idx + 1
-    while start < len(lines) and lines[start].strip() == "":
-        start += 1
-
-    end = start
-    while end < len(lines) and lines[end].strip().startswith("*"):
-        end += 1
-
+    start, end = block
     existing = lines[start:end]
     existing_set = {MARK_RE.sub("", line) for line in existing} | set(existing)
     new_bullets = []
@@ -140,7 +111,7 @@ def update_about_news(max_items: int = 0) -> int:
     if not new_bullets:
         return 0
 
-    merged = new_bullets + existing  # pruning happens in events mode
+    merged = prioritize_upcoming(new_bullets + existing, dt.date.today())
 
     updated = lines[:start] + merged + lines[end:]
     ABOUT_PATH.write_text("\n".join(updated) + "\n", encoding="utf-8")
@@ -148,25 +119,6 @@ def update_about_news(max_items: int = 0) -> int:
 
 
 # ----------------------------------------------------------------- events mode
-
-
-def ordinal(day: int) -> str:
-    suffix = "th" if 11 <= day % 100 <= 13 else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
-    return f"{day}{suffix}"
-
-
-def day_label(d: dt.date) -> str:
-    return f"{MONTHS[d.month - 1]} {ordinal(d.day)}"
-
-
-def span_label(start: dt.date, end: Optional[dt.date]) -> str:
-    """Date phrase for the end of a sentence: 'on May 5th', 'from May 3rd-7th', 'from May 31st to June 2nd'."""
-
-    if not end or end <= start:
-        return f"on {day_label(start)}"
-    if (end.year, end.month) == (start.year, start.month):
-        return f"from {day_label(start)}-{ordinal(end.day)}"
-    return f"from {day_label(start)} to {day_label(end)}"
 
 
 def norm(text: Any) -> str:
@@ -189,12 +141,18 @@ def event_bullet(event: Dict[str, Any], today: dt.date) -> str:
     end_raw = str(event.get("end_date", "") or "")[:10]
     end = dt.date.fromisoformat(end_raw) if end_raw else None
     last = end or start
-    upcoming = last >= today
 
     title = str(event.get("title", "") or "").strip()
     venue = str(event.get("venue", "") or "").strip()
     location = str(event.get("location", "") or "").strip()
     url = str(event.get("url", "") or "").strip()
+
+    if event["kind"] == "talk" and venue:
+        # Keep the full title on Activities. Use the event link on the venue in News.
+        label = event.get("news_venue") or f"[{venue}]"
+        place = re.sub(r"\[([^\]]+)\]", lambda m: f"{m[0]}({url})" if url else m[1], label, count=1)
+        verb = "will speak" if start >= today else "spoke"
+        return f"* {news_date(start)}: I {verb} at {place}. {event_marker(event)}"
 
     title_md = (f"[*{title}*]({url})" if url else f"*{title}*") if title else ""
     place = ""
@@ -206,12 +164,12 @@ def event_bullet(event: Dict[str, Any], today: dt.date) -> str:
     if event["kind"] == "talk":
         verb = "will give" if start >= today else "gave"
         what = f"the talk {title_md}" if title_md else "a talk"
-        sentence = f"On {day_label(start)}, I {verb} {what}{place}."
+        sentence = f"I {verb} {what}{place}."
     else:
         verb = "organized" if last < today else "am organizing"
         what = title_md or "a workshop"
-        sentence = f"I {verb} {what}{place} {span_label(start, end)}."
-    return f"* {sentence} {event_marker(event)}"
+        sentence = f"I {verb} {what}{place}."
+    return f"* {news_date(start, end)}: {sentence} {event_marker(event)}"
 
 
 def parse_marker(line: str) -> Optional[Dict[str, Any]]:
@@ -222,6 +180,15 @@ def parse_marker(line: str) -> Optional[Dict[str, Any]]:
     end = dt.date.fromisoformat(m.group("end")) if m.group("end") else None
     return {"kind": m.group("kind"), "start": start, "last": end or start,
             "key": (m.group("kind"), m.group("start"), m.group("hash") or "")}
+
+
+def prioritize_upcoming(items: List[str], today: dt.date) -> List[str]:
+    """Keep scheduled events above publications, preserving order in each group."""
+    def upcoming(line: str) -> bool:
+        info = parse_marker(line)
+        return bool(info and info["kind"] in NEWS_KINDS and info["last"] >= today)
+
+    return sorted(items, key=upcoming, reverse=True)
 
 
 def load_news_settings() -> Dict[str, int]:
@@ -244,6 +211,22 @@ def split_news(lines: List[str]) -> Optional[Tuple[int, int]]:
     while end < len(lines) and lines[end].strip().startswith("*"):
         end += 1
     return start, end
+
+
+def matches_manual_event(line: str, event: Dict[str, Any]) -> bool:
+    """A repeated title alone does not identify a handwritten announcement."""
+    start = dt.date.fromisoformat(str(event["date"])[:10])
+    # Compact manual announcements link the venue and omit the title.
+    if line.startswith(f"* {news_date(start)}: ") and event.get("url"):
+        return f"]({event['url']})" in line
+    title = norm(event.get("title"))
+    text = re.sub(r"\]\([^)]*\)", "]", line)
+    if not title or f" {title} " not in f" {norm(text)} ":
+        return False
+    month = MONTHS[start.month - 1]
+    date = rf"\b{month}\s+0?{start.day}(?:st|nd|rd|th)?\b(?:,?\s+(\d{{4}})\b)?"
+    match = re.search(date, text, re.IGNORECASE)
+    return bool(match and match[1] in (None, str(start.year)))
 
 
 def sync_events(items: List[str], events: List[Dict[str, Any]], today: dt.date,
@@ -272,26 +255,34 @@ def sync_events(items: List[str], events: List[Dict[str, Any]], today: dt.date,
         else:
             out.append(line)
 
-    plain = " ".join(norm(MARK_RE.sub("", l)) for l in out)
-    fresh = []
+    manual = [line for line in out if not parse_marker(line)]
+    insert_at = 0
     for key, event in sorted(wanted.items(), key=lambda kv: kv[0][1], reverse=True):
         if key in seen:
             continue
         last = dt.date.fromisoformat(str(event.get("end_date") or event["date"])[:10])
         if last < cutoff:
             continue
-        title = norm(event.get("title"))
-        if title and title in plain:  # already written by hand
+        if any(matches_manual_event(line, event) for line in manual):
             continue
-        fresh.append(event_bullet(event, today))
-    changed += len(fresh)
-    return fresh + out, changed, removed
+        # Backfilled events belong below newer generated entries. Keep manual order.
+        while insert_at < len(out):
+            marker = parse_marker(out[insert_at])
+            if not marker or marker["start"].isoformat() < key[1]:
+                break
+            insert_at += 1
+        out.insert(insert_at, event_bullet(event, today))
+        insert_at += 1
+        changed += 1
+    return prioritize_upcoming(out, today), changed, removed
 
 
 def prune(items: List[str], today: dt.date, max_age_days: int, max_items: int, min_items: int) -> Tuple[List[str], int]:
     cutoff = today - dt.timedelta(days=max_age_days)
     items = list(items)
     dropped = 0
+    # Older, manually maintained entries must not push recent events off the homepage.
+    generated = sum(parse_marker(line) is not None for line in items)
 
     def removable() -> List[Tuple[dt.date, int]]:
         found = []
@@ -306,7 +297,7 @@ def prune(items: List[str], today: dt.date, max_age_days: int, max_items: int, m
         if not candidates:
             break
         last, idx = candidates[0]
-        if last < cutoff or len(items) > max_items:
+        if last < cutoff or generated - dropped > max_items:
             del items[idx]
             dropped += 1
         else:
@@ -314,10 +305,19 @@ def prune(items: List[str], today: dt.date, max_age_days: int, max_items: int, m
     return items, dropped
 
 
+def load_news_events() -> List[Dict[str, Any]]:
+    labels = (load_yaml(CALENDAR_CONFIG_PATH).get("news") or {}).get("talk_venues", {})
+    events = load_yaml(CALENDAR_EVENTS_PATH).get("events") or []
+    for event in events:
+        if event.get("kind") == "talk" and event.get("venue") in labels:
+            event["news_venue"] = labels[event["venue"]]
+    return events
+
+
 def update_event_news(today: Optional[dt.date] = None) -> Dict[str, int]:
     today = today or dt.date.today()
     settings = load_news_settings()
-    events = load_yaml(CALENDAR_EVENTS_PATH).get("events") or []
+    events = load_news_events()
     lines = ABOUT_PATH.read_text(encoding="utf-8").splitlines()
     block = split_news(lines)
     if block is None:

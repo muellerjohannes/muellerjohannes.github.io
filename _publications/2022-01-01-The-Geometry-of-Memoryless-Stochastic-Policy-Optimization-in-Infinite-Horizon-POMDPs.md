@@ -3,6 +3,7 @@ title: "The Geometry of Memoryless Stochastic Policy Optimization in Infinite-Ho
 collection: publications
 permalink: /publication/2022-01-01-The-Geometry-of-Memoryless-Stochastic-Policy-Optimization-in-Infinite-Horizon-POMDPs
 date: 2022-01-01
+authors: "Johannes Müller, Guido Montúfar"
 venue: "International Conference on Learning Representations (ICLR)"
 type: 'published'
 paperurl: 'https://openreview.net/forum?id=A05I5IvrdL-'

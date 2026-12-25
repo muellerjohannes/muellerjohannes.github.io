@@ -1,17 +1,25 @@
 ---
-layout: archive
-title: ""
+title: Activities
+section: activities
 permalink: /activities/
-author_profile: true
+redirect_from: /talks/
 ---
+
+<nav id="categories" aria-label="Activities">
+  <a href="#talks">Talks</a>
+  <a href="#poster-presentations">Posters</a>
+  <a href="#organization">Organization</a>
+  <a href="#reviewing-services">Reviewing</a>
+  <a href="#non-scientific-services">Other service</a>
+</nav>
 
 ## Talks
 <!-- talks:begin -->
 <!-- generated from _data/talks.yml by markdown_generator/render_talks.py -- do not edit by hand -->
-* January 2027: *The Advective Fisher-Rao Geometry of Deterministic Measure Transport*, [Finance and Stochastics seminars, Imperial College](https://wias-berlin.de/workshops/YRM2026/)
+* January 2027: *The Advective Fisher-Rao Geometry of Deterministic Measure Transport*, [Finance and Stochastics seminars, Imperial College](https://www.imperial.ac.uk/mathematical-finance/events/finance-and-stochastics/)
 * December 2026: *In which geometry should I train my flow-based generative model?*, [Workshop on Structured Learning: Geometry in Optimization, University of Freiburg](https://www.syscop.de/event/workshop-structured-learning-geometry-optimization)
 * December 2026: *The Advective Fisher-Rao Geometry of Deterministic Measure Transport*, [23rd Annual Berlin-Oxford Young Researchers Meeting on Applied Stochastic Analysis](https://wias-berlin.de/workshops/YRM2026/)
-* November 2026: *Geometry-Aware Preconditioning in Scientific Machine Learning*, [Minisymposium Model-Based Geometry-Aware Preconditioning for Scientific Machine Learning, SIAM Conference on Mathematics of Data Science](https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=89619), Salt Lake City, UT, Vereinigte Staaten
+* November 2026: *Geometry-Aware Preconditioning in Scientific Machine Learning*, [Minisymposium Model-Based Geometry-Aware Preconditioning for Scientific Machine Learning, SIAM Conference on Mathematics of Data Science](https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=89619), Salt Lake City, UT, United States
 * October 2026: *The Advective Fisher-Rao Geometry of Deterministic Measure Transport*, [AG Analysis-Probability, MPI MiS](https://www.mis.mpg.de/events/event/the-advective-fisher-rao-geometry-of-deterministic-measure-transport), Leipzig, Germany
 * August 2026: *The Advective Fisher-Rao Geometry of Deterministic Measure Transport*, [Mini-Workshop on Geometric Methods in Scientific Machine Learning, MFO Oberwolfach](https://www.mfo.de/www/activity/2632b), Oberwolfach, Germany
 * August 2026: *The Advective Fisher-Rao Geometry on Deterministic Flows of Measures*, [Institute for Data Science Foundations (DSF), TUHH](https://www.tuhh.de/dsf/), Hamburg, Germany
@@ -71,11 +79,11 @@ International Conference of Learning Representations, online
 [Deep learning and partial differential equations](https://www.newton.ac.uk/event/mdlw03/) at the Sir Isaac Newton Institute, Cambridge, UK
 
 * October 2021: **The Geometry of Memoryless Stochastic Policy Optimization in Infinite-Horizon Partially Observable Markov Decision Processes**,
-[Geometry & Learning from Data](http://www.birs.ca/events/2021/5-day-workshops/21w5239), BIRS workshop hosted by Casa Matem ́atica Oaxaca (CMO), held online, 
+[Geometry & Learning from Data](http://www.birs.ca/events/2021/5-day-workshops/21w5239), BIRS workshop hosted by Casa Matemática Oaxaca (CMO), held online,
 [poster available](/files/poster_geometry_stationary_distributions-2.pdf)
 
 * August 2021: **The geometry of discounted stationary distributions of Markov decision processes**,
-Workshop on [Workshop on Mathematics of deep learning](https://www.newton.ac.uk/event/mdl/) at the Sir Isaac Newton Institute, Cambridge, UK,
+[Workshop on Mathematics of deep learning](https://www.newton.ac.uk/event/mdl/) at the Sir Isaac Newton Institute, Cambridge, UK,
 [poster available](/files/poster_geometry_stationary_distributions.pdf)
 
 * August 2021: **The geometry of discounted stationary distributions of Markov decision processes**,
@@ -83,45 +91,25 @@ Workshop on [Workshop on Mathematics of deep learning](https://www.newton.ac.uk/
 [poster available](/files/poster_geometry_stationary_distributions.pdf)
 
 * April 2020: **Deep Ritz revisited**,
-[ICLR workshop on Integration of Deep Neural Models and Differential Equations](http://iclr2020deepdiffeq.rice.edu/), held virtually, 
+[ICLR workshop on Integration of Deep Neural Models and Differential Equations](http://iclr2020deepdiffeq.rice.edu/), held virtually,
 [fulltext available](https://arxiv.org/abs/1912.03937)
 
 * April 2020: **On the space-time expressivity of  residual  networks**,
 [ICLR workshop on Integration of Deep Neural Models and Differential Equations](http://iclr2020deepdiffeq.rice.edu/), held virtually,
 [fulltext available](https://arxiv.org/abs/1910.09599) | [ICLR workshop DeepDiffEq](http://iclr2020deepdiffeq.rice.edu/)
 
-## Conferences and meetings
-<!-- calendar-attend:begin -->
+## Organization
+<!-- calendar-organizer:begin -->
 <!-- generated from _data/calendar_events.yml by markdown_generator/render_talks.py -- do not edit by hand -->
-<!-- calendar-attend:end -->
-* June 2024: Mathematical and Scientific Machine Learning, Rome, Italy
-* June 2024: Geometric Deep Learning workshop, University of Cambridge, UK
-* February 2024: Symposium on Sparsity and Singular Structures 2024, RWTH Aachen University, Germany
-* January 2023: Mini-Workshop on Reinforcement Learning, University of Mannheim, Germany
-* November 2023: Workshop on Geometry and Machine Learning, MPI MiS, Germany
-* November 2022: Annual meeting of the DFG Priority Programme *Theoretical Foundations of Deep Learning (SPP 2298)*, Evangelische Akademie Tutzing, Germany
-* September 2022: SIAM Conference on Mathematics of Data Science (MDS22), Town and Country Resort, San Diego, CA
-* August 2022: Workshop on Algebraic Geometry, Combinatorics, and Machine Learning, Max Planck Institute for Mathematics in the Sciences, Leipzig, Germany
-* June 2022: 5th Multidisciplinary Conference on Reinforcement Learning and Decision Making (RLDM 2022), Brown University, Providence, RI
-* May 2022: Algebraic Statistics 2022, University of Hawai'i at Manoa, Honolulu, HI 
-* April 2022: Tenth International Conference on Learning Representations (ICLR 2022)
-* November 2021: Deep learning and partial differential equations, Workshop at the Sir Isaac Newton Institute, held online
-* October 2021: Geometry & Learning from Data, BIRS workshop hosted by Casa Matem ́atica Oaxaca (CMO), held online
-* August 2021: Theory of deep learning, Workshop at the Sir Isaac Newton Institute, held online
-* August 2021: Conference on Mathematics of Machine Learning, Center for Interdisciplinary Research (ZiF), Bielefeld University, Germany
-* January 2021: Developments in the Mathematical Sciences 2020/2021, MPI MiS, Germany
-* April 2020: International Conference on Learning Representations (ICLR), held virtually 
-* November 2019: Oberwolfach Graduate Seminar: Mathematics of Deep Learning, Banach Center, Będlewo, Poland
-* October 2019 Computational and Mathematical Methods in Data Science, Zuse Instutite Berlin, Germany
-* March 2019: Deep Learning Theory Kickoff Meeting, Max Planck Institute for Mathematics in the Sciences, Leipzig, Germany
-* September 2018: Renormalisation in QFT and SPDEs: A gentle introduction and some recent developments, Sir Isaac Newton Institute, Cambridge, UK
-* February 2018: German Probability and Statistics Days, Freiburg im Breisgau, Germany
-* November 2017: Systems out of equilibrium: Maths meets Physics, University of Warwick, UK
-* November 2017: Graduate student meeting and annual meeting of the London Mathematical Society, London, UK
+<!-- calendar-organizer:end -->
+* August 2026: Co-organizer of the Mini-Workshop [*Geometric Methods in Scientific Machine Learning*](https://www.mfo.de/www/activity/2632b) at MFO Oberwolfach
+* June 2026: Co-organizer of the Mini-Workshop *Scientific Machine Learning* at SIAM Conference on Optimization (OP26), Edinburgh
+* September 2025: Mini-Symposium on *Geometric Optimization Methods for Scientific Machine Learning* at [ENUMATH 2025](https://enumath2025.eu/), Heidelberg
+* August 2022: Workshop *Algebraic Geometry, Combinatorics and Machine Learning*, Max-Planck Institut für Mathematik in den Naturwissenschaften, Leipzig
 
 ## Reviewing Services
 
-* Science Advances 
+* Science Advances
 * SIAM Journal on Mathematical Analysis
 * Neural Networks
 * Information Geometry
@@ -130,17 +118,7 @@ Workshop on [Workshop on Mathematics of deep learning](https://www.newton.ac.uk/
 * International Conference on Learning Representations (ICLR)
 * Transactions on Machine Learning Research (TMLR)
 * IEEE Transactions on Automatic Control
-* Transactions on Machine Learning Research
 * Engineering Applications of Artificial Intelligence
-
-## Organization
-<!-- calendar-organizer:begin -->
-<!-- generated from _data/calendar_events.yml by markdown_generator/render_talks.py -- do not edit by hand -->
-<!-- calendar-organizer:end -->
-* August 2026: Co-organizer of the Mini-Workshop [*Geometric Methods in Scientific Machine Learning*](https://www.mfo.de/www/activity/2632b) at MFO Oberwolfach, Oberwolfach
-* June 2026: Co-organizer of the Mini-Workshop *Scientific Machine Learning* at SIAM Conference on Optimization (OP26), Edinburgh
-* September 2025: Mini-Symposium on *Geometric Optimization Methods for Scientific Machine Learning*, *Geometric Optimization Methods for Scientific Machine Learning* at [ENUMATH 2025](https://enumath2025.eu/), Heidelberg
-* August 2022: Workshop *Algebraic Geometry, Combinatorics and Machine Learning*, Max-Planck Institut für Mathematik in den Naturwissenschaften, Leipzig
 
 ## Non scientific services
 

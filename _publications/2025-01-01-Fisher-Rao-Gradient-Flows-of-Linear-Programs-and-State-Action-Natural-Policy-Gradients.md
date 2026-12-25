@@ -3,6 +3,7 @@ title: "Fisher-Rao Gradient Flows of Linear Programs and State-Action Natural Po
 collection: publications
 permalink: /publication/2025-01-01-Fisher-Rao-Gradient-Flows-of-Linear-Programs-and-State-Action-Natural-Policy-Gradients
 date: 2025-01-01
+authors: "Johannes Müller, Semih Çayci, Guido Montúfar"
 venue: "SIAM Journal on Optimization"
 type: 'published'
 paperurl: 'https://arxiv.org/abs/2403.19448'

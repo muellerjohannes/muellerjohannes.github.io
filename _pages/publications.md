@@ -1,45 +1,26 @@
 ---
-layout: archive
-title: ""
+title: Publications
+section: publications
 permalink: /publications/
-author_profile: true
+groups:
+  - {type: preprint, label: Preprints}
+  - {type: published, label: Published papers}
+  - {type: workshop, label: Workshop papers}
 ---
 
-<!--
-  Sections are driven purely by the `type` field that
-  `markdown_generator/pubsFromBib.py` writes into each file in `_publications`.
-  Do not re-derive the type from venue strings here: the classification lives in
-  `markdown_generator/publications_model.py` and can be overridden per work in
-  `_data/publication_overrides.yml`.
--->
-
-You can find all of my works on [arXiv](http://arxiv.org/a/muller_j_3).
-
-{% assign sorted_pubs = site.publications | sort: "date" | reverse %}
-{% assign preprints = sorted_pubs | where: "type", "preprint" %}
-{% assign published = sorted_pubs | where: "type", "published" %}
-{% assign workshops = sorted_pubs | where: "type", "workshop" %}
-
-## Preprints
-
-<ol reversed start="{{ preprints | size }}">
-{% for pub in preprints %}
-  <li>{{ pub.citation }}{% if pub.link %} <a href="{{ pub.link }}" target="_blank">[Access paper]</a>{% endif %}</li>
+{% assign papers = site.publications | sort: "date" | reverse %}
+{% for group in page.groups %}
+{% assign entries = papers | where: "type", group.type %}
+{% if entries.size > 0 %}
+<h2 id="{{ group.label | slugify }}">{{ group.label }}</h2>
+<ul class="entries">
+{% for paper in entries %}
+  <li>
+    <a href="{{ paper.link | default: paper.url | escape }}">{{ paper.title | escape }}</a>
+    <div class="byline">{{ paper.authors | escape }}</div>
+    <div class="venue">{{ paper.venue | replace: 'arXiv preprint arXiv:', 'arXiv:' | escape }} ({{ paper.date | date: "%Y" }})</div>
+  </li>
 {% endfor %}
-</ol>
-
-## Publications
-
-<ol reversed start="{{ published | size }}">
-{% for pub in published %}
-  <li>{{ pub.citation }}{% if pub.link %} <a href="{{ pub.link }}" target="_blank">[Access paper]</a>{% endif %}</li>
+</ul>
+{% endif %}
 {% endfor %}
-</ol>
-
-## Workshop Papers
-
-<ol reversed start="{{ workshops | size }}">
-{% for pub in workshops %}
-  <li>{{ pub.citation }}{% if pub.link %} <a href="{{ pub.link }}" target="_blank">[Access paper]</a>{% endif %}</li>
-{% endfor %}
-</ol>
