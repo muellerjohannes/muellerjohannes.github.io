@@ -189,12 +189,19 @@ def event_bullet(event: Dict[str, Any], today: dt.date) -> str:
     end_raw = str(event.get("end_date", "") or "")[:10]
     end = dt.date.fromisoformat(end_raw) if end_raw else None
     last = end or start
-    upcoming = last >= today
 
     title = str(event.get("title", "") or "").strip()
     venue = str(event.get("venue", "") or "").strip()
     location = str(event.get("location", "") or "").strip()
     url = str(event.get("url", "") or "").strip()
+
+    if event["kind"] == "talk" and venue:
+        # Keep the full title on Activities. Use the event link on the venue in News.
+        label = event.get("news_venue") or f"[{venue}]"
+        place = re.sub(r"\[([^\]]+)\]", lambda m: f"{m[0]}({url})" if url else m[1], label, count=1)
+        verb = "will speak" if start >= today else "spoke"
+        date_label = f"{start.day} {MONTHS[start.month - 1][:3]} {start.year}"
+        return f"* {date_label}: I {verb} at {place}. {event_marker(event)}"
 
     title_md = (f"[*{title}*]({url})" if url else f"*{title}*") if title else ""
     place = ""
@@ -335,10 +342,19 @@ def prune(items: List[str], today: dt.date, max_age_days: int, max_items: int, m
     return items, dropped
 
 
+def load_news_events() -> List[Dict[str, Any]]:
+    labels = (load_yaml(CALENDAR_CONFIG_PATH).get("news") or {}).get("talk_venues", {})
+    events = load_yaml(CALENDAR_EVENTS_PATH).get("events") or []
+    for event in events:
+        if event.get("kind") == "talk" and event.get("venue") in labels:
+            event["news_venue"] = labels[event["venue"]]
+    return events
+
+
 def update_event_news(today: Optional[dt.date] = None) -> Dict[str, int]:
     today = today or dt.date.today()
     settings = load_news_settings()
-    events = load_yaml(CALENDAR_EVENTS_PATH).get("events") or []
+    events = load_news_events()
     lines = ABOUT_PATH.read_text(encoding="utf-8").splitlines()
     block = split_news(lines)
     if block is None:
