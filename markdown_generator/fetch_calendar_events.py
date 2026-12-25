@@ -193,11 +193,11 @@ def select_events(text: str, include_from: str = "") -> List[Dict[str, Any]]:
     return out
 
 
-def load_include_from() -> str:
-    if CONFIG_PATH.exists():
-        data = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")) or {}
-        return str(data.get("include_from", "") or "")
-    return ""
+def filter_event_urls(events: List[Dict[str, Any]], config: Dict[str, Any]) -> None:
+    ignored = {(str(row["date"]), row["url"]) for row in config.get("ignore_event_urls", [])}
+    for event in events:
+        if (event["date"], event.get("url")) in ignored:
+            event.pop("url", None)
 
 
 def download(url: str) -> str:
@@ -236,7 +236,9 @@ def main() -> int:
     if "BEGIN:VCALENDAR" not in text:
         print("::warning::response is not an iCalendar feed; keeping the existing file")
         return 0
-    events = select_events(text, load_include_from())
+    config = (yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")) or {}) if CONFIG_PATH.exists() else {}
+    events = select_events(text, str(config.get("include_from") or ""))
+    filter_event_urls(events, config)
     write_events(events)
     counts: Dict[str, int] = {}
     for e in events:

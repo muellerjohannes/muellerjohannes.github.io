@@ -5,6 +5,11 @@
 # are assumed to be already listed by hand on the activities page.
 include_from: "2026-09-01"
 
+# A copied Berlin URL on the Imperial seminar. Accept a corrected URL automatically.
+ignore_event_urls:
+  - date: "2027-01-12"
+    url: https://wias-berlin.de/workshops/YRM2026/
+
 # Rules for the About-page News list (see markdown_generator/update_about_news.py).
 # Only bullets written by the bots (they end with an invisible date marker) are ever
 # removed; bullets you wrote by hand stay until you delete them yourself.

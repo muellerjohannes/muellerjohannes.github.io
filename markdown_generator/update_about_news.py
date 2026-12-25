@@ -246,6 +246,19 @@ def split_news(lines: List[str]) -> Optional[Tuple[int, int]]:
     return start, end
 
 
+def matches_manual_event(line: str, event: Dict[str, Any]) -> bool:
+    """A repeated title alone does not identify a handwritten announcement."""
+    title = norm(event.get("title"))
+    text = re.sub(r"\]\([^)]*\)", "]", line)
+    if not title or f" {title} " not in f" {norm(text)} ":
+        return False
+    start = dt.date.fromisoformat(str(event["date"])[:10])
+    month = MONTHS[start.month - 1]
+    date = rf"\b{month}\s+0?{start.day}(?:st|nd|rd|th)?\b(?:,?\s+(\d{{4}})\b)?"
+    match = re.search(date, text, re.IGNORECASE)
+    return bool(match and match[1] in (None, str(start.year)))
+
+
 def sync_events(items: List[str], events: List[Dict[str, Any]], today: dt.date,
                 max_age_days: int) -> Tuple[List[str], int, int]:
     """Add/refresh event bullets and drop cancelled upcoming ones. Returns (items, changed, removed)."""
@@ -272,20 +285,26 @@ def sync_events(items: List[str], events: List[Dict[str, Any]], today: dt.date,
         else:
             out.append(line)
 
-    plain = " ".join(norm(MARK_RE.sub("", l)) for l in out)
-    fresh = []
+    manual = [line for line in out if not parse_marker(line)]
+    insert_at = 0
     for key, event in sorted(wanted.items(), key=lambda kv: kv[0][1], reverse=True):
         if key in seen:
             continue
         last = dt.date.fromisoformat(str(event.get("end_date") or event["date"])[:10])
         if last < cutoff:
             continue
-        title = norm(event.get("title"))
-        if title and title in plain:  # already written by hand
+        if any(matches_manual_event(line, event) for line in manual):
             continue
-        fresh.append(event_bullet(event, today))
-    changed += len(fresh)
-    return fresh + out, changed, removed
+        # Backfilled events belong below newer generated entries. Keep manual order.
+        while insert_at < len(out):
+            marker = parse_marker(out[insert_at])
+            if not marker or marker["start"].isoformat() < key[1]:
+                break
+            insert_at += 1
+        out.insert(insert_at, event_bullet(event, today))
+        insert_at += 1
+        changed += 1
+    return out, changed, removed
 
 
 def prune(items: List[str], today: dt.date, max_age_days: int, max_items: int, min_items: int) -> Tuple[List[str], int]:
