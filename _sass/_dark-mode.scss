@@ -1,8 +1,6 @@
 /* ==========================================================================
    Dark mode
-   Activated via the `data-theme="dark"` attribute on <html>, which is set by
-   a small inline script in _includes/head.html (system preference by default,
-   overridable through the toggle in the masthead).
+   Follows the system preference via _includes/head.html.
    ========================================================================== */
 
 :root {
@@ -22,21 +20,6 @@ html[data-theme="dark"] {
   --jm-link: #6cc4e0;
   --jm-link-hover: #a3dcef;
   --jm-code-bg: #22262a;
-}
-
-/* Toggle button
-   ========================================================================== */
-
-.theme-toggle {
-  cursor: pointer;
-}
-
-.theme-toggle__label {
-  display: none;
-}
-
-.hidden-links .theme-toggle__label {
-  display: inline;
 }
 
 /* Base

@@ -17,12 +17,14 @@
 
 <script>
   (function () {
-    var t = null;
-    try { t = window.localStorage.getItem('theme'); } catch (e) {}
-    if (t !== 'dark' && t !== 'light') {
-      t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    if (!window.matchMedia) return;
+    var preference = window.matchMedia('(prefers-color-scheme: dark)');
+    function followSystem() {
+      document.documentElement.setAttribute('data-theme', preference.matches ? 'dark' : 'light');
     }
-    document.documentElement.setAttribute('data-theme', t);
+    followSystem();
+    if (preference.addEventListener) preference.addEventListener('change', followSystem);
+    else if (preference.addListener) preference.addListener(followSystem);
   })();
 </script>
 

@@ -194,10 +194,16 @@ def select_events(text: str, include_from: str = "") -> List[Dict[str, Any]]:
 
 
 def filter_event_urls(events: List[Dict[str, Any]], config: Dict[str, Any]) -> None:
-    ignored = {(str(row["date"]), row["url"]) for row in config.get("ignore_event_urls", [])}
-    for event in events:
-        if (event["date"], event.get("url")) in ignored:
-            event.pop("url", None)
+    for row in config.get("ignore_event_urls", []):
+        for event in events:
+            if event["date"] != str(row["date"]):
+                continue
+            if row.get("venue") and row["venue"] != event.get("venue"):
+                continue
+            if event.get("url") == row["url"]:
+                event.pop("url")
+            if row.get("fallback") and not event.get("url"):
+                event["url"] = row["fallback"]
 
 
 def download(url: str) -> str:

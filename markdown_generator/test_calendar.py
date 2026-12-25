@@ -90,6 +90,15 @@ class ImportTests(unittest.TestCase):
         self.assertNotIn("url", events[1])
         self.assertEqual(events[2]["url"], "https://london.example")
 
+    def test_seminar_fallback_preserves_a_new_event_url_and_other_venues(self):
+        seminar = {"date": "2027-01-12", "venue": "London"}
+        rule = dict(seminar, url="https://wrong.example", fallback="https://series.example")
+        events = [dict(seminar), dict(seminar, url=rule["url"]),
+                  dict(seminar, url="https://event.example"), dict(seminar, venue="Berlin")]
+        fce.filter_event_urls(events, {"ignore_event_urls": [rule]})
+        self.assertEqual([e.get("url") for e in events],
+                         [rule["fallback"], rule["fallback"], "https://event.example", None])
+
     def test_tag_is_case_insensitive_and_venue_and_url_come_from_notes(self):
         poster = self.by_kind["poster"]
         self.assertEqual(poster["venue"], "NeurIPS Workshop")

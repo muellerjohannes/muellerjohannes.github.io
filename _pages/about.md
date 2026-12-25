@@ -7,16 +7,17 @@ redirect_from:
   - /about.html
 ---
 
-I am a PostDoc at the Institute of Mathematics at TU Berlin in the group of [*Benjamin Gess*](https://www.bgess.de/). My research interests lie at the intersection of machine learning and applied mathematics, with a particular focus on the geometric structures appearing in reinforcement learning and scientific machine learning. 
+I am a postdoc in the [Stochastic Analysis in the Sciences](https://rg-sais.de/) group at TU Berlin.
 
+I study how the geometry of a learning problem can guide the design and analysis of optimization algorithms. I work on [natural gradient methods](https://proceedings.mlr.press/v202/muller23b.html) for solving PDEs with neural networks and on the convergence of [policy gradient methods](https://doi.org/10.1007/s41884-023-00106-z) in reinforcement learning.
 
-Prior, I was a PostDoc at the Junior Professorship for Mathematics of Machine Learning, RWTH Aachen University held by [Semih Çaycı](https://www.mathc.rwth-aachen.de/~cayci/home/) and a PhD student at the [International Max Planck Research School *Mathematics in the Sciences*](https://www.imprs-mis.mpg.de/) in Leipzig where I was jointly supervised by [Nihat Ay](https://www.tuhh.de/dsf/team/prof-dr-nihat-ay) and [Guido Montúfar](https://www.math.ucla.edu/~montufar/).
+In my recent work on flow-based generative models, I study how perturbations of a velocity field affect the probability measures it transports. Benjamin Gess and I introduced the [advective Fisher–Rao metric](https://arxiv.org/abs/2608.12111) to quantify this effect.
 
 {% comment %}Keep the full Markdown list for both update scripts. Render only the first five bullets.{% endcomment %}
 {% capture news_source %}
 ## News
 
-* On January 12th, I will give the talk *The Advective Fisher-Rao Geometry of Deterministic Measure Transport* at Finance and Stochastics seminars, Imperial College. <!-- news:talk:2027-01-12:12242f74 -->
+* On January 12th, I will give the talk [*The Advective Fisher-Rao Geometry of Deterministic Measure Transport*](https://www.imperial.ac.uk/mathematical-finance/events/finance-and-stochastics/) at Finance and Stochastics seminars, Imperial College. <!-- news:talk:2027-01-12:12242f74 -->
 * On December 21st, I gave the talk [*In which geometry should I train my flow-based generative model?*](https://www.syscop.de/event/workshop-structured-learning-geometry-optimization) at Workshop on Structured Learning: Geometry in Optimization, University of Freiburg. <!-- news:talk:2026-12-21:f4586c0f -->
 * On December 10th, I gave the talk [*The Advective Fisher-Rao Geometry of Deterministic Measure Transport*](https://wias-berlin.de/workshops/YRM2026/) at 23rd Annual Berlin-Oxford Young Researchers Meeting on Applied Stochastic Analysis. <!-- news:talk:2026-12-10:12242f74 -->
 * On November 18th, I gave the talk [*Geometry-Aware Preconditioning in Scientific Machine Learning*](https://meetings.siam.org/sess/dsp_programsess.cfm?SESSIONCODE=89619) at Minisymposium Model-Based Geometry-Aware Preconditioning for Scientific Machine Learning, SIAM Conference on Mathematics of Data Science. <!-- news:talk:2026-11-18:b3e26485 -->
