@@ -17,5 +17,3 @@ author_profile: true
 * 2019: MSc in Mathematics, [University of Freiburg](http://www.uni-freiburg.de/)
 * 2018: MSc in Interdisciplinary Mathematics, [University of Warwick](https://warwick.ac.uk/), UK
 * 2016: BSc in Mathematics, [University of Freiburg](http://www.uni-freiburg.de/)
-
-A more detailed version of my CV is available on request.
