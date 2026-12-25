@@ -3,6 +3,7 @@ title: "Curvature-Aware Optimization for High-Accuracy Physics-Informed Neural N
 collection: publications
 permalink: /publication/2026-01-01-Curvature-Aware-Optimization-for-High-Accuracy-Physics-Informed-Neural-Networks
 date: 2026-01-01
+authors: "Anas Jnini, Elham Kiyani, Khemraj Shukla, Jorge F. Urban, Nazanin Ahmadi Daryakenari, Johannes Müller, Marius Zeinhofer, George Em Karniadakis"
 venue: "Computer Methods in Applied Mechanics and Engineering"
 type: 'published'
 paperurl: 'https://doi.org/10.1016/j.cma.2026.119289'

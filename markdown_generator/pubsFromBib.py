@@ -145,7 +145,8 @@ def build_markdown(record, overrides, config, name_fixes=None) -> tuple:
     pub_type = fields.get("type", model.PREPRINT)
     url = paper_url(fields)
 
-    citation = ", ".join(author_names(record["persons"], name_fixes)) + ". "
+    authors = ", ".join(author_names(record["persons"], name_fixes))
+    citation = authors + ". "
     citation += f"<em>{title}</em>. "
     if venue:
         citation += f"{venue} "
@@ -161,6 +162,7 @@ def build_markdown(record, overrides, config, name_fixes=None) -> tuple:
         md += f'excerpt: "{escape_yaml_string(note)}"\n'
 
     md += f"date: {pub_date}\n"
+    md += f'authors: "{escape_yaml_string(authors)}"\n'
     md += f'venue: "{escape_yaml_string(venue)}"\n'
     md += f"type: '{pub_type}'\n"
     if url:

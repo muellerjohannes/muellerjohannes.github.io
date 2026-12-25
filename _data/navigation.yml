@@ -1,24 +1,13 @@
-# main links links
 main:
-  # - title: "Research"
-  #  url: /research/
-    
-  - title: "Publications"
-    url: /publications/
-    
-  # - title: "Talks"
-  #  url: /talks/
-    
-  - title: "Activities"
-    url: /activities/
-  
-  - title: "CV"
-    url: /cv/
-  
-  - title: "Teaching"
-    url: /teaching/
-  
-  # - title: "Notes"
-  #  url: /notes/
-  # - title: "Random stuff"
-  #  url: /random_stuff/
+  - {title: Home, url: /, id: home}
+  - {title: Publications, url: /publications/, id: publications}
+  - {title: Activities, url: /activities/, id: activities}
+  - {title: Teaching, url: /teaching/, id: teaching}
+  - {title: CV, url: /cv/, id: cv}
+
+profiles:
+  - {title: Mail, url: 'mailto:johannes.christoph.mueller@tu-berlin.de'}
+  - {title: Scholar, url: 'https://scholar.google.de/citations?user=Wfww-P8AAAAJ&hl=en'}
+  - {title: arXiv, url: 'https://arxiv.org/a/muller_j_3'}
+  - {title: LinkedIn, url: 'https://www.linkedin.com/in/johannes-m%C3%BCller-266698150/'}
+  - {title: ORCID, url: 'https://orcid.org/0000-0001-8729-0466'}

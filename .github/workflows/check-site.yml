@@ -1,0 +1,34 @@
+name: Check website
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: python -m pip install pyyaml requests
+      - name: Check generators and generated files
+        run: |
+          python -m unittest discover -s markdown_generator
+          python markdown_generator/render_talks.py --check
+          python markdown_generator/pubsFromBib.py
+          test -z "$(git status --porcelain -- _publications)"
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Build and verify the site
+        env:
+          JEKYLL_ENV: production
+        run: |
+          bundle exec jekyll build --safe
+          bundle exec ruby tests/check_site.rb

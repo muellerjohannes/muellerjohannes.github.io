@@ -1,13 +1,12 @@
 ---
+title: Home
+section: home
 permalink: /
-excerpt: "About me"
-author_profile: true
-redirect_from: 
+redirect_from:
   - /about/
   - /about.html
+  - /research/
 ---
-
-I am a postdoc in the [Stochastic Analysis in the Sciences](https://rg-sais.de/) group at TU Berlin.
 
 {% include introduction.md %}
 

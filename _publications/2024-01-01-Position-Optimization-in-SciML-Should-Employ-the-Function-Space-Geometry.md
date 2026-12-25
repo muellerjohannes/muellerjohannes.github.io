@@ -3,6 +3,7 @@ title: "Position: Optimization in SciML Should Employ the Function Space Geometr
 collection: publications
 permalink: /publication/2024-01-01-Position-Optimization-in-SciML-Should-Employ-the-Function-Space-Geometry
 date: 2024-01-01
+authors: "Johannes Müller, Marius Zeinhofer"
 venue: "International Conference on Machine Learning (ICML)"
 type: 'published'
 paperurl: 'https://proceedings.mlr.press/v235/muller24d.html'
