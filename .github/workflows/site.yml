@@ -4,6 +4,8 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+  schedule:
+    - cron: "17 23 * * *"  # Refresh date-dependent text after midnight in Berlin.
 
 permissions:
   contents: read
@@ -18,7 +20,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install PyYAML Markdown requests
       - run: python build.py
-      - run: python -m unittest discover -s markdown_generator
+      - run: python -m unittest discover -s tests
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         with:

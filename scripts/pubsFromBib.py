@@ -1,7 +1,8 @@
-"""Bibliography formatting shared by the public site and the private CV."""
+"""Resolve visible papers and format citations."""
 
 import re
 from time import strptime
+from typing import NamedTuple
 
 import publications_model as model
 
@@ -91,6 +92,15 @@ def slug_for(title: str, pub_date: str) -> str:
     return f"{pub_date}-{url_slug}".replace("--", "-")
 
 
+class Paper(NamedTuple):
+    slug: str
+    title: str
+    authors: str
+    venue: str
+    url: str
+    announced: str
+
+
 def publications():
     """Group visible papers and keep the original URLs for old bookmarks."""
     config = model.load_yaml(model.SOURCES_PATH)
@@ -106,7 +116,8 @@ def publications():
         slug = slug_for(title, date)
         authors = ", ".join(author_names(record["persons"], fixes))
         venue = clean_bibtex(fields.get("venue", "")).replace("arXiv preprint arXiv:", "arXiv:")
-        groups[fields["type"]].append((slug, title, authors, f"{venue} ({date[:4]})", paper_url(fields)))
+        groups[fields["type"]].append(Paper(slug, title, authors, f"{venue} ({date[:4]})",
+                                          paper_url(fields), fields.get("announced", "")))
     for entries in groups.values():
         entries.sort(reverse=True)
     return groups

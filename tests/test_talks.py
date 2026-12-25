@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline tests for the talks rendering.
 
-Run with:  python3 markdown_generator/test_talks.py
+Run with:  python3 tests/test_talks.py
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import render_talks as rt  # noqa: E402
 
@@ -57,14 +57,6 @@ class RenderingTests(unittest.TestCase):
 
 
 class RepositoryConsistencyTests(unittest.TestCase):
-    def test_activities_page_matches_calendar(self):
-        current = rt.ACTIVITIES_PATH.read_text(encoding="utf-8")
-        self.assertEqual(
-            rt.render_page(current),
-            current,
-            "activities.md is out of date -- run markdown_generator/render_talks.py",
-        )
-
     def test_every_published_talk_has_date_and_venue(self):
         for talk in rt.load_talks():
             self.assertTrue(str(talk.get("date", "")).strip(), f"talk without date: {talk}")

@@ -88,7 +88,7 @@ talks:
     source_status: "verified"
     status: "verified"
 
-  # --- migrated from the hand-written list in _pages/activities.md ---------
+  # --- migrated from the hand-written list in pages/activities.md ---------
 
   - title: "Functional Optimization in Scientific Machine Learning"
     speaker: "Johannes Muller"

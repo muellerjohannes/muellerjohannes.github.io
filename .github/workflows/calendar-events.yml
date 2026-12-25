@@ -20,20 +20,16 @@ jobs:
       - name: Import tagged events only
         env:
           TALK_CALENDAR_URL: ${{ secrets.TALK_CALENDAR_URL }}
-        run: python markdown_generator/fetch_calendar_events.py
-      - name: Refresh activities and news
+        run: python scripts/fetch_calendar_events.py
+      - name: Check website
         run: |
-          python markdown_generator/render_talks.py
-          python markdown_generator/update_about_news.py --events
           python build.py
-          python -m unittest discover -s markdown_generator
+          python -m unittest discover -s tests
       - uses: peter-evans/create-pull-request@v8
         with:
           branch: bot/calendar-events
-          title: Update calendar events and news
-          commit-message: Refresh calendar events and news
+          title: Update calendar events
+          commit-message: Refresh calendar events
           add-paths: |
-            _data/calendar_events.yml
-            _pages/activities.md
-            _pages/news.md
+            data/calendar_events.yml
           body: Check dates, links and public fields before merging.

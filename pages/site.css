@@ -14,7 +14,6 @@
     --link: #97c1ff;
   }
 }
-[hidden] { display: none !important; }
 body {
   max-width: 616px;
   margin: 0 auto;
@@ -70,6 +69,10 @@ nav a { white-space: nowrap; }
   font-weight: bold;
   text-decoration: none;
 }
+/* Only the landing page has additional sections for legacy fragment links. */
+#activities section { scroll-margin-top: 20em; }
+#activities section ~ section:not(:target),
+#activities:has(section ~ section:target) #talks { display: none; }
 #return { display: block; width: fit-content; margin-top: 2em; }
 
 .entries li { margin-bottom: 1.4em; text-wrap: pretty; }
@@ -85,7 +88,7 @@ nav a { white-space: nowrap; }
 .dated em, .dated strong { font: inherit; }
 .date { font-variant-numeric: tabular-nums; }
 #activities .dated > div, #home .dated > div { font-size: .94em; }
-#reviewing-services + ul li { margin-bottom: .5em; }
+#reviewing-services li { margin-bottom: .5em; }
 #home h2 { margin-top: 1.55em; }
 #home li { grid-template-columns: 11.5ch minmax(0, 1fr); margin-bottom: .55em; gap: 1.2ch; }
 
@@ -131,5 +134,5 @@ nav a { white-space: nowrap; }
   body { padding: 0; }
   nav, footer { display: none; }
   li { break-inside: avoid; }
-  #activities > [hidden] { display: block !important; }
+  #activities section { display: block !important; }
 }

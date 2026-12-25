@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline tests for the calendar import and its rendering.
 
-Run with:  python3 markdown_generator/test_calendar.py
+Run with:  python3 tests/test_calendar.py
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import fetch_calendar_events as fce  # noqa: E402
 import render_talks as rt  # noqa: E402
@@ -156,22 +156,6 @@ class RenderingTests(unittest.TestCase):
             rt.render_calendar_event({"kind": "organizer", "title": "W", "date": "2027-01-10", "url": "https://u"}),
             "* January 2027: Organizer of [*W*](https://u)",
         )
-
-    def test_blocks_are_split_by_kind(self):
-        events = [{"kind": "poster", "title": "P", "date": "2026-12-02"}, {"kind": "chair", "title": "C", "date": "2026-12-03"}]
-        self.assertIn("**P**", rt.render_calendar_block("calendar-poster", events))
-        self.assertNotIn("**P**", rt.render_calendar_block("calendar-organizer", events))
-
-    def test_refresh_keeps_meetings_off_the_activities_page(self):
-        text = rt.render_page(rt.ACTIVITIES_PATH.read_text(encoding="utf-8"))
-        self.assertNotIn("## Conferences and meetings", text)
-        self.assertNotIn("calendar-attend:", text)
-
-    def test_activities_page_has_all_markers(self):
-        text = rt.ACTIVITIES_PATH.read_text(encoding="utf-8")
-        for name in rt.CALENDAR_BLOCKS:
-            self.assertIn(f"<!-- {name}:begin -->", text)
-            self.assertIn(f"<!-- {name}:end -->", text)
 
     def test_calendar_events_file_contains_only_public_fields(self):
         allowed = {"kind", "title", "date", "end_date", "time", "venue", "location", "url"}

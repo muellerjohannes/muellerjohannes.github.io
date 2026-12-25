@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """Offline tests for the publication pipeline.
 
-Run with:  python3 markdown_generator/test_publications.py
-No network, no third-party dependencies beyond PyYAML.
+Run with:  python3 tests/test_publications.py
+No network requests.
 """
 
 from __future__ import annotations
 
 import sys
+from datetime import date
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import bibio  # noqa: E402
+import update_publications as update
 import publications_model as model  # noqa: E402
 
 
@@ -219,6 +222,92 @@ class RepositoryConsistencyTests(unittest.TestCase):
                     model.is_arxiv_venue(fields["venue"]),
                     f"{fields.get('title')} is {fields['type']} but shows an arXiv venue",
                 )
+
+
+class PublicationUpdateTests(unittest.TestCase):
+    def setUp(self):
+        self.db = bibio.parse_string(
+            '@article{a, title="Optimization on manifolds", author="Müller, Johannes and Doe, Jane",'
+            ' journal="arXiv preprint arXiv:2612.11111", eprint="2612.11111", year="2026"}')
+        self.entry = self.db.entries["a"]
+
+    def test_only_coauthors_do_not_match_different_papers(self):
+        people = ["One", "Two", "Three", "Four", "Five"]
+        self.entry.persons["author"] = [bibio.Person(p) for p in people]
+        incoming = {"title": "Unrelated work", "authors": people}
+        self.assertIsNone(update.find_matching_key(self.db, incoming))
+
+    def test_id_wins_over_different_title(self):
+        incoming = {"title": "New title", "arxiv_id": "2612.11111"}
+        self.assertEqual(update.find_matching_key(self.db, incoming), "a")
+
+    def test_publication_doi_is_not_an_arxiv_id(self):
+        self.assertFalse(model.entry_arxiv_id({"url": "https://doi.org/10.1016/j.cma.2026.119289"}))
+
+    def test_dblp_skips_corr_and_namesakes(self):
+        paper = dict(title="Optimization on manifolds", authors={"author": ["Johannes Müller 0003", "Jane Doe"]})
+        hits = [dict(paper, venue="CoRR"), dict(paper, venue="Other", authors={"author": ["Johannes Müller"]}),
+                dict(paper, venue="ICML", type="Conference and Workshop Papers")]
+        with patch.object(update.SESSION, "get") as get:
+            get.return_value.json.return_value = {"result": {"hits": {"hit": [{"info": r} for r in hits]}}}
+            result = update.dblp_search_by_title(paper["title"], ["muller", "doe"])
+            self.assertEqual(result["venue"], "ICML")
+            self.assertEqual(result["kind"], "proceedings-article")
+
+    def test_preprints_are_not_journal_articles(self):
+        record = {"DOI": "10.0000/preprint", "type": "posted-content", "container-title": ["Preprints"]}
+        self.assertIsNone(update.crossref_to_fields(record))
+        self.assertEqual(model.classify({"journal": "CoRR"}), model.PREPRINT)
+        self.assertEqual(model.classify({"journal": "arXiv preprint", "doi": "10.1111/example"}), model.PREPRINT)
+
+    def test_persistent_merge_requires_a_shared_id(self):
+        other = self.entry.copy()
+        other.fields.update(eprint="2612.22222", journal="Example Journal")
+        self.db.entries["b"] = other
+        self.assertEqual(len(update.deduplicate(self.db).entries), 2)
+        self.assertEqual(len(model.merge_works(self.db, bibio.BibliographyData())), 2)
+        other.fields["eprint"] = self.entry.fields["eprint"]
+        other.fields["announced"] = "2026-12-25"
+        merged = update.deduplicate(self.db)
+        self.assertEqual(list(merged.entries), ["b"])
+        self.assertEqual(merged.entries["b"].fields["announced"], "2026-12-25")
+
+    def test_conference_without_doi_is_upgraded_only_once(self):
+        conference = {"kind": "proceedings-article", "venue": "ICML", "year": "2027"}
+        with patch.object(update, "dblp_search_by_title", return_value=conference) as lookup:
+            self.assertEqual(update.ingest_arxiv(self.db, []), (0, 1))
+            self.assertEqual(update.ingest_arxiv(self.db, []), (0, 0))
+            lookup.assert_called_once()
+        self.assertEqual(model.venue_of(self.entry.fields), "ICML")
+
+    def test_no_network_no_diff(self):
+        original = model.AUTO_BIB_PATH.read_text()
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "publications.bib"
+            path.write_text(original)
+            with patch.object(model, "AUTO_BIB_PATH", path), patch.object(update, "collect_arxiv_ids", return_value=[]), \
+                    patch.object(update.SESSION, "get", side_effect=update.requests.ConnectionError), patch("builtins.print"):
+                update.main()
+            self.assertEqual(path.read_text(), original)
+
+    def test_once_only_on_transition(self):
+        day = date(2026, 12, 21)
+        before = {i for _, fields in update.published(self.db) for i in model.identity_keys(fields)}
+        self.assertEqual(update.mark_new_papers(self.db, before, day), 0)
+        self.entry.fields["journal"] = "Example Journal"
+        self.assertEqual(update.mark_new_papers(self.db, before, day), 1)
+        self.assertEqual(update.mark_new_papers(self.db, before, date(2027, 1, 1)), 0)
+        self.assertEqual(self.entry.fields["announced"], day.isoformat())
+        self.assertIn("announced", bibio.parse_string(bibio.to_string(self.db)).entries["a"].fields)
+
+    def test_adding_an_identifier_does_not_reannounce_a_paper(self):
+        previously_published = {"title:optimization on manifolds"}
+        self.entry.fields["journal"] = "Example Journal"
+        self.assertEqual(update.mark_new_papers(self.db, previously_published, date(2026, 12, 24)), 0)
+
+    def test_no_announcements_for_workshops(self):
+        self.entry.fields["booktitle"] = "AI Workshop"
+        self.assertEqual(update.mark_new_papers(self.db, set(), date(2026, 12, 24)), 0)
 
 
 if __name__ == "__main__":

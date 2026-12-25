@@ -1,31 +1,17 @@
-"""Talks come directly from the verified list and calendar at build time.
-
-The calendar workflow also updates the poster and organization sections of
-activities.md. Both the website and the private CV read those sections.
-"""
+"""Read and format public activities."""
 
 from __future__ import annotations
 
 import re
-import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-TALKS_PATH = ROOT / "_data" / "talks.yml"
-CALENDAR_PATH = ROOT / "_data" / "calendar_events.yml"
-ACTIVITIES_PATH = ROOT / "_pages" / "activities.md"
-
-CALENDAR_BLOCKS = {
-    "calendar-poster": {"poster"},
-    "calendar-organizer": {"organizer", "chair"},
-}
-
+TALKS_PATH = ROOT / "data" / "talks.yml"
+CALENDAR_PATH = ROOT / "data" / "calendar_events.yml"
 PUBLISHABLE = {"verified", "published"}
-
-CAL_NOTE = "<!-- generated from _data/calendar_events.yml by markdown_generator/render_talks.py -- do not edit by hand -->"
 
 MONTHS = [
     "January", "February", "March", "April", "May", "June",
@@ -152,55 +138,3 @@ def render_calendar_event(event: Dict[str, Any]) -> str:
         raise ValueError(f"Unsupported calendar event kind: {kind}")
     body = ", ".join(p for p in pieces if p)
     return f"* {label}: {body}" if label else f"* {body}"
-
-
-def render_calendar_block(name: str, events: List[Dict[str, Any]]) -> str:
-    kinds = CALENDAR_BLOCKS[name]
-    chosen = sorted((e for e in events if e.get("kind") in kinds), key=sort_key, reverse=True)
-    lines = [f"<!-- {name}:begin -->", CAL_NOTE]
-    lines.extend(render_calendar_event(e) for e in chosen)
-    lines.append(f"<!-- {name}:end -->")
-    return "\n".join(lines)
-
-
-def replace_named_block(text: str, name: str, block: str) -> str:
-    begin, end = f"<!-- {name}:begin -->", f"<!-- {name}:end -->"
-    if begin not in text or end not in text:
-        raise SystemExit(f"markers {begin} / {end} not found in {ACTIVITIES_PATH.name}")
-    head, rest = text.split(begin, 1)
-    _, tail = rest.split(end, 1)
-    return head + block + tail
-
-
-def render_page(text: str) -> str:
-    """Return `text` with every generated block replaced by freshly rendered content."""
-
-    events = load_calendar_events()
-    for name in CALENDAR_BLOCKS:
-        text = replace_named_block(text, name, render_calendar_block(name, events))
-    return text
-
-
-def main() -> int:
-    check_only = "--check" in sys.argv
-    talks = merge_calendar_talks(load_talks(), load_calendar_events())
-    current = ACTIVITIES_PATH.read_text(encoding="utf-8")
-    updated = render_page(current)
-
-    if check_only:
-        if updated != current:
-            print("OUT OF DATE: activities.md does not match calendar events")
-            return 1
-        print(f"up to date ({len(talks)} talks)")
-        return 0
-
-    if updated != current:
-        ACTIVITIES_PATH.write_text(updated, encoding="utf-8")
-        print(f"UPDATED {ACTIVITIES_PATH.relative_to(ROOT)} ({len(talks)} talks)")
-    else:
-        print(f"unchanged ({len(talks)} talks)")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

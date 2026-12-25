@@ -2,3 +2,9 @@ dist/
 __pycache__/
 .venv/
 .DS_Store
+
+# Application documents stay private.
+[Cc][Vv]*/
+*[Cc][Vv]*.pdf
+*.typ
+*.tex

@@ -1,0 +1,21 @@
+# Settings for scripts/fetch_calendar_events.py.
+# The calendar URL itself is NOT stored here: it lives in the GitHub secret TALK_CALENDAR_URL.
+
+# Only tagged events starting on or after this date are imported. Earlier events
+# are assumed to be already listed by hand on the activities page.
+include_from: "2026-09-01"
+
+# A copied Berlin URL on the Imperial seminar. Accept a corrected URL automatically.
+ignore_event_urls:
+  - date: "2027-01-12"
+    url: https://wias-berlin.de/workshops/YRM2026/
+    venue: Finance and Stochastics seminars, Imperial College
+    fallback: https://www.imperial.ac.uk/mathematical-finance/events/finance-and-stochastics/
+
+# Short labels for the homepage. Brackets indicate the linked words.
+talk_venues:
+  "Finance and Stochastics seminars, Imperial College": "Imperial College London’s [Finance and Stochastics Seminar]"
+  "Workshop on Structured Learning: Geometry in Optimization, University of Freiburg": "the [Structured Learning workshop] at the University of Freiburg"
+  "23rd Annual Berlin-Oxford Young Researchers Meeting on Applied Stochastic Analysis": "the [Berlin–Oxford Young Researchers Meeting on Applied Stochastic Analysis]"
+  "Minisymposium Model-Based Geometry-Aware Preconditioning for Scientific Machine Learning, SIAM Conference on Mathematics of Data Science": "the [SIAM Conference on Mathematics of Data Science] in Salt Lake City"
+  "AG Analysis-Probability, MPI MiS": "the [AG Analysis–Probability] at MPI MiS in Leipzig"

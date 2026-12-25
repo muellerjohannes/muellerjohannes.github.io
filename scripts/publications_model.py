@@ -2,9 +2,9 @@
 
 Precedence, highest first:
 
-1. ``_data/publication_overrides.yml``   -- your editorial decisions
-2. ``markdown_generator/publications_manual.bib`` -- bibtex you paste by hand
-3. ``markdown_generator/publications.bib``        -- bot-harvested records
+1. ``data/publication_overrides.yml``   -- your editorial decisions
+2. ``data/publications_manual.bib`` -- bibtex you paste by hand
+3. ``data/publications.bib``        -- bot-harvested records
 """
 
 from __future__ import annotations
@@ -18,34 +18,16 @@ import yaml
 import bibio
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "_data"
-GEN_DIR = ROOT / "markdown_generator"
+DATA_DIR = ROOT / "data"
 
-AUTO_BIB_PATH = GEN_DIR / "publications.bib"
-MANUAL_BIB_PATH = GEN_DIR / "publications_manual.bib"
+AUTO_BIB_PATH = DATA_DIR / "publications.bib"
+MANUAL_BIB_PATH = DATA_DIR / "publications_manual.bib"
 OVERRIDES_PATH = DATA_DIR / "publication_overrides.yml"
 SOURCES_PATH = DATA_DIR / "publication_sources.yml"
 
 PREPRINT = "preprint"
 PUBLISHED = "published"
 WORKSHOP = "workshop"
-
-# Main-track venues that count as full publications even though they are
-# conferences.  Matching is substring-based on the normalised venue string.
-DEFAULT_MAIN_VENUE_MARKERS = [
-    "international conference on machine learning",
-    "conference on neural information processing systems",
-    "advances in neural information processing systems",
-    "international conference on learning representations",
-    "mathematical and scientific machine learning",
-    "artificial intelligence and statistics",
-    "conference on learning theory",
-    "learning for dynamics and control",
-    "uncertainty in artificial intelligence",
-]
-
-# Acronyms only match as standalone tokens, so "ICML" hits but "icmlws" does not.
-DEFAULT_MAIN_VENUE_ACRONYMS = ["icml", "neurips", "nips", "iclr", "msml", "aistats", "colt", "l4dc", "uai"]
 
 # A venue is workshop-like when one of these matches AND the record carries no
 # publisher DOI (see ``_has_publisher_doi``).  Deliberately narrow: "symposium"
@@ -56,9 +38,7 @@ DEFAULT_WORKSHOP_PATTERNS = [
     r"workshop track",
 ]
 
-# DOI prefixes that indicate a real publisher record (journal, book series,
-# proceedings volume).  A record with such a DOI is never demoted to workshop,
-# which is what fixes special issues / post-proceedings of workshops.
+# Repository DOIs are not evidence of publication.
 NON_PUBLISHER_DOI_PREFIXES = ("10.48550",)  # arXiv
 
 
@@ -91,8 +71,11 @@ def normalize_doi(doi: str) -> str:
 
 
 def entry_arxiv_id(fields: Dict[str, str]) -> str:
-    for key in ("eprint", "arxiv", "archiveprefix_id", "url", "journal", "note"):
-        aid = parse_arxiv_id(fields.get(key, ""))
+    for key in ("eprint", "arxiv", "arxiv_id", "archiveprefix_id", "url", "journal", "note"):
+        value = fields.get(key, "")
+        if key in {"url", "journal", "note"} and "arxiv" not in value.lower():
+            continue
+        aid = parse_arxiv_id(value)
         if aid:
             return aid
     return ""
@@ -133,7 +116,7 @@ def venue_of(fields: Dict[str, str]) -> str:
 
 
 def is_arxiv_venue(venue: str) -> bool:
-    return "arxiv preprint" in normalize(venue) or normalize(venue) == "arxiv"
+    return normalize(venue).split(" ", 1)[0] in {"arxiv", "corr"}
 
 
 # --------------------------------------------------------------------------
@@ -205,32 +188,6 @@ def workshop_patterns(config: Optional[Dict[str, Any]] = None) -> List[str]:
     return list(DEFAULT_WORKSHOP_PATTERNS) + [str(x) for x in extra]
 
 
-def main_venue_markers(config: Optional[Dict[str, Any]] = None) -> List[str]:
-    config = config or {}
-    extra = config.get("main_venue_markers") or []
-    return DEFAULT_MAIN_VENUE_MARKERS + [normalize(str(x)) for x in extra]
-
-
-def main_venue_acronyms(config: Optional[Dict[str, Any]] = None) -> List[str]:
-    config = config or {}
-    extra = config.get("main_venue_acronyms") or []
-    return DEFAULT_MAIN_VENUE_ACRONYMS + [normalize(str(x)) for x in extra]
-
-
-# --------------------------------------------------------------------------
-# classification
-
-
-def is_main_conference(venue: str, config: Optional[Dict[str, Any]] = None) -> bool:
-    norm = normalize(venue)
-    if not norm:
-        return False
-    if any(marker in norm for marker in main_venue_markers(config)):
-        return True
-    tokens = set(norm.split())
-    return any(acronym in tokens for acronym in main_venue_acronyms(config))
-
-
 def looks_like_workshop(venue: str, config: Optional[Dict[str, Any]] = None) -> bool:
     norm = normalize(venue)
     if not norm:
@@ -262,24 +219,13 @@ def classify(
     venue = str(override.get("venue") or venue_of(fields))
 
     if looks_like_workshop(venue, config) and not _has_publisher_doi(fields):
-        if not is_main_conference(_strip_workshop_host(venue), config):
-            return WORKSHOP
         return WORKSHOP
 
-    if venue and not is_arxiv_venue(venue):
-        return PUBLISHED
-
-    if fields.get("booktitle"):
-        return PUBLISHED
+    if venue:
+        return PREPRINT if is_arxiv_venue(venue) else PUBLISHED
     if _has_publisher_doi(fields):
         return PUBLISHED
     return PREPRINT
-
-
-def _strip_workshop_host(venue: str) -> str:
-    """'Foo Workshop at ICML 2025' -> 'Foo Workshop' (the host is not the venue)."""
-
-    return re.split(r"\bat\b", venue, maxsplit=1)[0]
 
 
 def resolved_fields(
@@ -291,7 +237,7 @@ def resolved_fields(
 
     override = override_for(fields, overrides or {})
     out = dict(fields)
-    for key in ("title", "year", "url", "venue", "note"):
+    for key in ("title", "year", "url", "venue", "note", "announced"):
         value = override.get(key)
         if value:
             out[key] = str(value)
@@ -307,7 +253,7 @@ def resolved_fields(
 # loading and merging the bibliographies
 
 
-def _identity_keys(fields: Dict[str, str]) -> List[str]:
+def identity_keys(fields: Dict[str, str]) -> List[str]:
     keys = []
     arx = entry_arxiv_id(fields)
     if arx:
@@ -337,6 +283,7 @@ def _record_rank(fields: Dict[str, str], manual: bool) -> tuple:
 def load_works(
     auto_path: Optional[Path] = None,
     manual_path: Optional[Path] = None,
+    *, auto=None,
 ) -> List[Dict[str, Any]]:
     """Return one merged record per work.
 
@@ -345,58 +292,49 @@ def load_works(
     of a preprint survives on the published record).
     """
 
-    auto = bibio.parse_file(str(auto_path or AUTO_BIB_PATH))
+    if auto is None:
+        auto = bibio.parse_file(str(auto_path or AUTO_BIB_PATH))
     manual_file = manual_path or MANUAL_BIB_PATH
     manual = bibio.parse_file(str(manual_file)) if Path(manual_file).exists() else bibio.BibliographyData()
 
-    records: List[Dict[str, Any]] = []
-    for source, is_manual in ((auto, False), (manual, True)):
+    return merge_works(auto, manual)
+
+
+def merge_works(auto, manual=None):
+    """Only collapse records on disk when an identifier agrees.
+
+    The display layer can also recognise title variants from curated sources.
+    """
+    merged = []
+    index = {}
+    for source in (auto, manual):
+        if source is None:
+            continue
         for key, entry in source.entries.items():
-            records.append(
-                {
-                    "key": key,
-                    "type_": entry.type,
-                    "fields": dict(entry.fields),
-                    "persons": {role: list(people) for role, people in entry.persons.items()},
-                    "manual": is_manual,
-                }
-            )
+            record = dict(key=key, type_=entry.type, fields=dict(entry.fields),
+                          persons=entry.persons, manual=source is manual)
+            ids = [i for i in identity_keys(entry.fields) if not i.startswith("title:")]
+            matches = {index[i] for i in ids if i in index}
+            if len(matches) > 1:
+                raise ValueError(f"Conflicting publication identifiers for {key}")
+            if matches:
+                position = matches.pop()
+                merged[position] = _combine(merged[position], record)
+            else:
+                position = len(merged)
+                merged.append(record)
+            for identity in ids:
+                index[identity] = position
+    return _merge_near_duplicates(merged) if manual is not None else merged
 
-    merged: List[Dict[str, Any]] = []
-    index: Dict[str, int] = {}
-    for record in records:
-        position = None
-        for identity in _identity_keys(record["fields"]):
-            if identity in index:
-                position = index[identity]
-                break
-        if position is None:
-            merged.append(record)
-            position = len(merged) - 1
-        else:
-            existing = merged[position]
-            winner, loser = (
-                (record, existing)
-                if _record_rank(record["fields"], record["manual"]) > _record_rank(existing["fields"], existing["manual"])
-                else (existing, record)
-            )
-            fields = dict(loser["fields"])
-            fields.update({k: v for k, v in winner["fields"].items() if v})
-            # A published record must not inherit the preprint venue.
-            if venue_of(winner["fields"]) and not is_arxiv_venue(venue_of(winner["fields"])):
-                if is_arxiv_venue(fields.get("journal", "")):
-                    fields.pop("journal", None)
-            merged[position] = {
-                "key": winner["key"],
-                "type_": winner["type_"],
-                "fields": fields,
-                "persons": winner["persons"] or loser["persons"],
-                "manual": winner["manual"] or loser["manual"],
-            }
-        for identity in _identity_keys(merged[position]["fields"]):
-            index[identity] = position
 
-    return _merge_near_duplicates(merged)
+def _combine(a, b):
+    winner, other = sorted((a, b), key=lambda r: _record_rank(r["fields"], r["manual"]), reverse=True)
+    fields = dict(other["fields"])
+    fields.update({k: v for k, v in winner["fields"].items() if v})
+    if fields.get("booktitle") and is_arxiv_venue(fields.get("journal", "")):
+        fields.pop("journal", None)
+    return {**winner, "fields": fields, "persons": winner["persons"] or other["persons"]}
 
 
 def _first_author(record: Dict[str, Any]) -> str:
@@ -412,7 +350,7 @@ def titles_are_close(a: str, b: str) -> bool:
     fa, fb = title_fingerprint(a), title_fingerprint(b)
     if not fa or not fb:
         return False
-    if fa == fb or fa in fb or fb in fa:
+    if fa == fb:
         return True
     ta, tb = set(fa.split()), set(fb.split())
     if len(ta) < 4 or len(tb) < 4:
@@ -426,6 +364,9 @@ def _merge_near_duplicates(records: List[Dict[str, Any]]) -> List[Dict[str, Any]
     for record in records:
         target = None
         for candidate in out:
+            a, b = record["fields"], candidate["fields"]
+            if any(f(a) and f(b) and f(a) != f(b) for f in (entry_arxiv_id, entry_doi)):
+                continue
             if not titles_are_close(record["fields"].get("title", ""), candidate["fields"].get("title", "")):
                 continue
             if _first_author(record) and _first_author(candidate) and _first_author(record) != _first_author(candidate):
@@ -441,23 +382,5 @@ def _merge_near_duplicates(records: List[Dict[str, Any]]) -> List[Dict[str, Any]
         if target is None:
             out.append(record)
             continue
-        winner, loser = (
-            (record, target)
-            if _record_rank(record["fields"], record["manual"]) > _record_rank(target["fields"], target["manual"])
-            else (target, record)
-        )
-        fields = dict(loser["fields"])
-        fields.update({k: v for k, v in winner["fields"].items() if v})
-        if venue_of(winner["fields"]) and not is_arxiv_venue(venue_of(winner["fields"])):
-            if is_arxiv_venue(fields.get("journal", "")):
-                fields.pop("journal", None)
-        target.update(
-            {
-                "key": winner["key"],
-                "type_": winner["type_"],
-                "fields": fields,
-                "persons": winner["persons"] or loser["persons"],
-                "manual": winner["manual"] or loser["manual"],
-            }
-        )
+        target.update(_combine(target, record))
     return out

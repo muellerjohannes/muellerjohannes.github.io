@@ -1,14 +1,17 @@
 # Johannes Müller
 
-[muellerjohannes.github.io](https://muellerjohannes.github.io/) · Static HTML built with Python.
+[muellerjohannes.github.io](https://muellerjohannes.github.io/) · Static HTML and CSS.
 
-## Edit
+[Home](pages/home.md) · [Activities](pages/activities.md) · [Teaching](pages/teaching.md) · [Career](pages/career.md) · [Header](pages/layout.html) · [Style](pages/site.css)
 
-- [Introduction](_pages/home.md) · [News](_pages/news.md) · [Header and links](_pages/layout.html)
-- [Activities](_pages/activities.md) · [Teaching](_pages/teaching.md) · [CV](_pages/cv.md)
-- [Talks](_data/talks.yml) · [Bibliography](markdown_generator/publications_manual.bib) · [Corrections](_data/publication_overrides.yml)
+## News and publications
 
-The first five news items appear on the homepage. The calendar and publication workflows propose updates for review. The [data guide](markdown_generator/README.md) explains how to add or correct a record.
+Home shows five items, with upcoming events first. Each daily build updates the wording using Berlin time. Add independent announcements in [announcements.yml](data/announcements.yml).
+
+- Tag calendar events with `[talk]`, `[poster]`, `[organizer]` or `[chair]`. Only talks and organizer roles appear in News. Use `[talk] Title @ Seminar` and set the event URL. [Short labels](data/calendar_sources.yml) are optional. [Earlier talks](data/talks.yml) with exact dates are also eligible.
+- The weekly publication check uses arXiv, DBLP and Crossref. A new publication gets an `announced` date when first detected. To correct metadata, use [overrides](data/publication_overrides.yml). [Manual records](data/publications_manual.bib) take precedence over [imported records](data/publications.bib).
+
+Both weekly imports propose changes for review. Keep the calendar URL in the GitHub secret `TALK_CALENDAR_URL`.
 
 ## Preview
 
@@ -19,8 +22,6 @@ python3 build.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [localhost](http://127.0.0.1:8000/). After an edit, run the build again and reload. Run the offline tests with `python3 -m unittest discover -s markdown_generator`.
+Open [localhost](http://127.0.0.1:8000/). After edits, rebuild and reload. Run offline tests with `python3 -m unittest discover -s tests`.
 
-## Publish
-
-The Website workflow tests pull requests. With GitHub Pages set to **GitHub Actions**, a push to `master` publishes only `dist/`. The source files stay in Git. Keep private CV material outside this public repository.
+With GitHub Pages set to GitHub Actions, the Website workflow publishes only `dist/` from `master`.
